@@ -1,0 +1,21 @@
+CREATE TABLE `animals` (
+	`id` text PRIMARY KEY NOT NULL,
+	`name` text NOT NULL,
+	`species` text NOT NULL,
+	`breed` text DEFAULT 'SRD' NOT NULL,
+	`color` text NOT NULL,
+	`size` text NOT NULL,
+	`gender` text DEFAULT 'Não informado' NOT NULL,
+	`status` text NOT NULL,
+	`neighborhood` text NOT NULL,
+	`city` text NOT NULL,
+	`reference` text NOT NULL,
+	`event_date` text NOT NULL,
+	`description` text NOT NULL,
+	`contact_name` text NOT NULL,
+	`contact_phone` text NOT NULL,
+	`image_key` text,
+	`owner_email` text NOT NULL,
+	`resolved` integer DEFAULT false NOT NULL,
+	`created_at` text DEFAULT CURRENT_TIMESTAMP NOT NULL
+);
