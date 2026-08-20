@@ -96,5 +96,5 @@ Os alertas e contatos exibidos inicialmente são fictícios e servem apenas para
 
 ## Autor
 
-**Kaique Klingel Santos e equipe do Projeto Integrador**  
+**Kaique Klingel Santos e Felipe Gabriel - Projeto Integrador**  
 Engenharia de Software — UNIFIO, Ourinhos/SP
