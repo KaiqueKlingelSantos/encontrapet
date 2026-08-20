@@ -26,8 +26,17 @@ O projeto foi desenvolvido para a disciplina de **Projeto Integrador**, do 6º s
 - **Backend:** rotas de API executadas em Cloudflare Workers;
 - **Banco de dados:** Cloudflare D1 com Drizzle ORM;
 - **Imagens:** Cloudflare R2;
-- **Autenticação:** Sign in with ChatGPT no ambiente de hospedagem;
-- **Hospedagem:** OpenAI Sites.
+- **Autenticação:** sessão protegida por identidade verificada;
+- **Infraestrutura:** aplicação serverless compatível com Cloudflare Workers.
+
+## Decisões de projeto
+
+- separação entre interface, regras de negócio, persistência e rotas de API;
+- fichas objetivas para reduzir o tempo entre uma pista e o contato com o responsável;
+- filtros locais por espécie, situação, porte, bairro e cidade;
+- proteção das operações de publicação e encerramento de alertas;
+- armazenamento externo das fotografias para não sobrecarregar o banco de dados;
+- experiência responsiva, acessível por computador ou celular.
 
 ## Estrutura principal
 
@@ -56,11 +65,20 @@ db/
 ### Instalação
 
 ```bash
+git clone https://github.com/KaiqueKlingelSantos/encontrapet.git
+cd encontrapet
 npm ci
 npm run dev
 ```
 
-O servidor de desenvolvimento indicará o endereço local no terminal.
+O servidor de desenvolvimento indicará o endereço local no terminal, normalmente `http://localhost:5173`.
+
+No Windows, recomenda-se utilizar Git Bash ou WSL. No PowerShell, o servidor também pode ser iniciado com:
+
+```powershell
+$env:WRANGLER_LOG_PATH=".wrangler/wrangler.log"
+npx vite
+```
 
 ### Outros comandos
 
@@ -70,7 +88,7 @@ npm run lint         # verifica o código
 npm run db:generate  # gera migrações do banco
 ```
 
-Para utilizar banco, upload e autenticação fora da hospedagem original, será necessário configurar bindings equivalentes a `DB` e `BUCKET` e adaptar o provedor de identidade.
+Para utilizar banco, upload e autenticação fora da infraestrutura de produção, configure bindings equivalentes a `DB` e `BUCKET` e um provedor de identidade compatível.
 
 ## Dados demonstrativos
 
