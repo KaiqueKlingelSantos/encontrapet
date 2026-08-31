@@ -19,15 +19,40 @@ O projeto foi desenvolvido para a disciplina de **Projeto Integrador**, do 6º s
 - atualização do alerta após o reencontro;
 - interface responsiva para computador e celular.
 
+## EncontraPet AI — AWS Weekend Showcase
+
+A versão de showcase adiciona um **AI Alert Assistant** sem substituir os dados originais do anúncio. O usuário preenche as características do animal e o local do evento, e a aplicação pode enviar esses dados para uma API serverless na AWS. A função valida o payload e usa **Amazon Bedrock + Amazon Nova** para produzir um texto curto e compartilhável, limitado aos fatos fornecidos pelo usuário.
+
+```text
+EncontraPet
+    |
+    v
+Amazon API Gateway
+    |
+    v
+AWS Lambda
+    |
+    v
+Amazon Bedrock
+    |
+    v
+Amazon Nova
+```
+
+O banco continua sendo a fonte de verdade. A IA apenas reorganiza informações para comunicação, sem criar características ausentes nem determinar se um avistamento corresponde definitivamente a um animal desaparecido.
+
+O código AWS e o guia de implantação estão em [`aws/`](./aws/SETUP.md).
+
 ## Tecnologias
 
 - **Frontend:** React 19, TypeScript e Vinext;
 - **Estilização:** CSS responsivo com identidade visual própria;
-- **Backend:** rotas de API executadas em Cloudflare Workers;
+- **Backend principal:** rotas de API executadas em Cloudflare Workers;
 - **Banco de dados:** Cloudflare D1 com Drizzle ORM;
 - **Imagens:** Cloudflare R2;
 - **Autenticação:** sessão protegida por identidade verificada;
-- **Infraestrutura:** aplicação serverless compatível com Cloudflare Workers.
+- **IA de showcase:** AWS Lambda, Amazon API Gateway, Amazon Bedrock e Amazon Nova;
+- **Infraestrutura:** aplicação serverless com uma camada AWS dedicada à geração assistida de alertas.
 
 ## Decisões de projeto
 
@@ -36,7 +61,8 @@ O projeto foi desenvolvido para a disciplina de **Projeto Integrador**, do 6º s
 - filtros locais por espécie, situação, porte, bairro e cidade;
 - proteção das operações de publicação e encerramento de alertas;
 - armazenamento externo das fotografias para não sobrecarregar o banco de dados;
-- experiência responsiva, acessível por computador ou celular.
+- experiência responsiva, acessível por computador ou celular;
+- IA isolada como camada assistiva, mantendo informações factuais fora do controle do modelo generativo.
 
 ## Estrutura principal
 
@@ -48,6 +74,11 @@ app/
 ├── publicar/         # cadastro de desaparecimento ou avistamento
 ├── globals.css       # identidade visual e responsividade
 └── page.tsx          # página inicial
+
+aws/
+├── lambda/           # função Python que chama Amazon Bedrock
+├── SETUP.md          # implantação passo a passo
+└── iam-bedrock-policy.json
 
 db/
 ├── index.ts          # conexão com D1
@@ -89,6 +120,14 @@ npm run db:generate  # gera migrações do banco
 ```
 
 Para utilizar banco, upload e autenticação fora da infraestrutura de produção, configure bindings equivalentes a `DB` e `BUCKET` e um provedor de identidade compatível.
+
+Para ativar o AI Alert Assistant, configure também:
+
+```env
+NEXT_PUBLIC_AWS_AI_ALERT_ENDPOINT=https://SEU-ENDPOINT/generate-alert
+```
+
+Veja [`aws/SETUP.md`](./aws/SETUP.md) para a implantação na AWS.
 
 ## Dados demonstrativos
 
