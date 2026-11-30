@@ -1,0 +1,79 @@
+# Como colocar o EncontraPet no ar
+
+Requisitos: Node.js 22.13+, uma conta Cloudflare e uma conta Google. No Windows, use Git Bash ou WSL.
+
+## 1. Testar o que já existe
+```bash
+npm ci
+npm test
+npm run build
+```
+A compilação completa ainda não foi executada com esta versão. Se `npm run build` falhar, corrija antes de seguir.
+
+## 2. Criar os recursos na Cloudflare
+```bash
+npx wrangler login
+npx wrangler d1 create encontrapet            # copie o database_id para wrangler.jsonc
+npx wrangler r2 bucket create encontrapet-fotos
+```
+O R2 pode pedir uma forma de pagamento para ser ativado.
+
+## 3. Login com Google
+No Google Cloud Console, crie um "ID do cliente OAuth" do tipo aplicativo da Web, com os URIs de redirecionamento:
+- `http://localhost:5173/auth/callback`
+- `https://SEU-DOMINIO/auth/callback`
+
+Configure a tela de consentimento com os links `/privacidade` e `/termos` e publique o app.
+
+## 4. Preencher os dados
+- `lib/site.ts`: responsável, CNPJ, endereço, e-mail e representante legal.
+- `wrangler.jsonc`: `database_id`, `SITE_URL` (sem barra no final), `GOOGLE_CLIENT_ID`, `ADMIN_EMAILS`.
+- Segredos de produção (nunca no Git):
+```bash
+npx wrangler secret put GOOGLE_CLIENT_SECRET
+npx wrangler secret put SESSION_SECRET
+```
+
+## 5. Rodar no computador
+```bash
+cp .dev.vars.example .dev.vars   # preencha
+npm run db:local
+npm run dev                      # http://localhost:5173
+```
+A IA é executada nos servidores da Cloudflare mesmo em desenvolvimento (exige o login do passo 2). A câmera só abre em `localhost` ou em endereço `https`.
+
+## 6. Publicar
+```bash
+npm run db:remote
+npm run deploy
+```
+Depois, no painel da Cloudflare:
+1. Ligue o domínio ao Worker (Workers > encontrapet > Domains & Routes) e use esse endereço em `SITE_URL`.
+2. Em Rules > Transform Rules > Request Header, crie um cabeçalho dinâmico `x-client-port` com o valor `cf.edge.client_port` (registro da porta de origem, art. 15-A do Decreto 8.771/2016, incluído pelo Decreto 12.975/2026).
+3. Ative alertas de uso e erros.
+
+## 7. Conferir no celular
+Login, câmera, publicação, compartilhamento no WhatsApp (a foto deve aparecer na prévia), pista, denúncia, `/admin` e exclusão de conta.
+
+## 8. Testar a IA antes de divulgar
+Junte pelo menos 30 pares de fotos diferentes do mesmo animal. Publique uma de cada par e procure com a outra. Anote em quantos casos o animal certo aparece entre os 8 primeiros. Só prometa reconhecimento na divulgação se o resultado for bom. O modelo é de uso geral, não foi feito para identificar animais individualmente.
+
+## Custos e limites
+- O plano gratuito de Workers limita o tempo de CPU por requisição. Se aparecer erro de CPU excedida, passe ao plano pago.
+- A busca compara com os 500 alertas mais recentes da espécie. Acima disso, migre para o Vectorize.
+- Há limites por usuário, por IP e um teto diário de 2.000 buscas por foto.
+
+## Pendências legais (revisar com advogado e contador)
+Este projeto não é aconselhamento jurídico.
+- [ ] Revisar termos e política de privacidade.
+- [ ] CNPJ para operar e emitir nota dos patrocínios. Para provedores de aplicação, o art. 16-A (incluído pelo Decreto 12.975/2026, em vigor desde 20/07/2026) exige representante legal no país constituído como pessoa jurídica, com contato visível. A autoridade pode prever regras diferentes para pequenos provedores (art. 16-P): confirme se já há norma.
+- [ ] **Avisos por e-mail**: o art. 16-E, do mesmo decreto, manda confirmar o recebimento e comunicar a decisão ao denunciante e ao autor. Hoje isso aparece só na tela (protocolo e "Minha conta").
+- [ ] Rotina diária em `/admin`: não há moderação automática de imagens nem bloqueio de usuários.
+- [ ] Confirmar o alcance dos registros de acesso (hoje: login e ações; não cada página visitada).
+- [ ] Registro das operações de tratamento e plano de resposta a incidentes (LGPD).
+- [ ] Acordo por escrito com o coautor e verificação das regras da faculdade antes de faturar.
+
+## Primeiros patrocinadores
+1. Faça um piloto gratuito e junte números reais (alertas, cliques, reencontros).
+2. Ofereça a pet shops e clínicas um período curto com preço fechado.
+3. Cadastre em `/admin` (CPF/CNPJ e prazo), receba por PIX com nota e mostre os cliques no fim do período.

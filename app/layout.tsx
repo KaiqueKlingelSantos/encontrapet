@@ -1,18 +1,28 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { env } from "cloudflare:workers";
+import { Footer, Header } from "../components/ui";
 import "./globals.css";
 
-const publicOrigin = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:5173";
-const socialImage = new URL("/og.png", publicOrigin).toString();
+const title = "EncontraPet — reencontre animais em Ourinhos e região";
+const description = "Publique um alerta, tire uma foto e veja animais parecidos com a ajuda de inteligência artificial.";
 
-export const metadata: Metadata = {
-  metadataBase: new URL(publicOrigin),
-  title: { default: "EncontraPet", template: "%s | EncontraPet" },
-  description: "Plataforma colaborativa para encontrar animais perdidos e compartilhar avistamentos em Ourinhos e região.",
-  icons: { icon: "/logo-encontrapet.png", shortcut: "/logo-encontrapet.png", apple: "/logo-encontrapet.png" },
-  openGraph: { title: "EncontraPet — Um bairro inteiro procurando junto", description: "Alertas locais para quem perdeu, encontrou ou avistou um animal em Ourinhos e região.", type: "website", locale: "pt_BR", images: [{ url: socialImage, width: 1200, height: 630, alt: "EncontraPet — cachorro e gato em pôster editorial" }] },
-  twitter: { card: "summary_large_image", title: "EncontraPet — Um bairro inteiro procurando junto", description: "Alertas locais para encontrar animais perdidos em Ourinhos e região.", images: [socialImage] },
-};
+export function generateMetadata(): Metadata {
+  const base = new URL((env as unknown as { SITE_URL?: string }).SITE_URL || "http://localhost:5173");
+  return {
+    metadataBase: base,
+    title: { default: title, template: "%s | EncontraPet" },
+    description,
+    icons: { icon: "/logo-encontrapet.png", apple: "/logo-encontrapet.png" },
+    openGraph: { title, description, type: "website", locale: "pt_BR", images: [new URL("/og.png", base).toString()] },
+  };
+}
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="pt-BR"><body>{children}</body></html>;
+  return (
+    <html lang="pt-BR">
+      <body><Header />{children}<Footer /></body>
+    </html>
+  );
 }

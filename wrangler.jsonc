@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "encontrapet",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-05-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "binding": "ASSETS", "not_found_handling": "none" },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "encontrapet", "database_id": "PREENCHER-id-do-banco", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "encontrapet-fotos" }],
+  "ai": { "binding": "AI" },
+  // Limpeza diária (prazos legais de guarda), às 03:17 de Brasília.
+  "triggers": { "crons": ["17 6 * * *"] },
+  "observability": { "enabled": true },
+  "vars": {
+    "SITE_URL": "https://PREENCHER-seu-dominio.com.br",
+    "GOOGLE_CLIENT_ID": "PREENCHER.apps.googleusercontent.com",
+    "ADMIN_EMAILS": "PREENCHER@gmail.com"
+  }
+}

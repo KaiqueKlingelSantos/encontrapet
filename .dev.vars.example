@@ -1,0 +1,7 @@
+# Copie para .dev.vars (não vai para o Git). Vale apenas no computador local.
+SITE_URL=http://localhost:5173
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+# Gere com: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+SESSION_SECRET=
+ADMIN_EMAILS=

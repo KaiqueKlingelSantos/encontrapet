@@ -8,10 +8,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vinext build",
-    "start": "vinext start",
-    "test": "npm run build && node --test tests/rendered-html.test.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.ts",
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
-    "db:generate": "drizzle-kit generate"
+    "db:local": "wrangler d1 migrations apply encontrapet --local",
+    "db:remote": "wrangler d1 migrations apply encontrapet --remote",
+    "deploy": "node scripts/check-launch.mjs && npm test && vinext build && wrangler deploy"
   },
   "dependencies": {
     "drizzle-orm": "0.45.2",
