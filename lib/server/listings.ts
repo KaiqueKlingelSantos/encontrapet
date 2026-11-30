@@ -3,6 +3,7 @@ import { HttpError, json, readJson } from "./http.ts";
 import { MAX_PHOTO_BYTES, sanitizeJpeg } from "./images.ts";
 import { decodeVector, embedImage, encodeVector, rank } from "./similarity.ts";
 import type { Db, Env } from "./types.ts";
+import { adminEmails, link, sendMail } from "./mail.ts";
 import { LIVE_PRODUCT } from "./shops.ts";
 import { LISTING_STATUSES, PHOTO_KEY, SPECIES, STATUSES, SIZES, validateListing, validateSighting } from "./validation.ts";
 
@@ -132,6 +133,7 @@ export async function create(context: Context) {
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(id, user.id, value.status, value.name, value.species, value.color, value.size, value.gender, value.neighborhood, value.city, value.reference, value.eventDate, value.description, value.contactName, value.contactPhone, value.photoKey, context.now, pending ? "pending" : "active", value.age, value.neutered, value.vaccinated).run();
   await audit(context, user.id, "publish");
+  if (pending) await sendMail(context, adminEmails(context), `Adoção aguardando análise: ${value.name}`, [`Confira e aprove em: ${link(context, "/admin")}`]);
   return json({ id, pending }, 201);
 }
 

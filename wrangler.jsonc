@@ -16,6 +16,8 @@
   "vars": {
     "SITE_URL": "https://PREENCHER-seu-dominio.com.br",
     "GOOGLE_CLIENT_ID": "PREENCHER.apps.googleusercontent.com",
-    "ADMIN_EMAILS": "PREENCHER@gmail.com"
+    "ADMIN_EMAILS": "PREENCHER@gmail.com",
+    // Remetente verificado no Resend (avisos de denúncia, art. 16-E do Decreto 8.771/2016).
+    "MAIL_FROM": "EncontraPet <avisos@PREENCHER-seu-dominio.com.br>"
   }
 }
