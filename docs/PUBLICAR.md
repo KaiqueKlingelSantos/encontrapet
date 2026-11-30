@@ -1,14 +1,19 @@
 # Como colocar o EncontraPet no ar
 
-Requisitos: Node.js 22.13+, uma conta Cloudflare e uma conta Google. No Windows, use Git Bash ou WSL.
+Requisitos: Node.js 22.18 ou superior (testado no 22 e no 26), Git, uma conta Cloudflare e uma conta Google.
+Os comandos abaixo funcionam no Git Bash, no PowerShell e no terminal do VS Code. Diferenças do CMD estão indicadas.
 
 ## 1. Testar o que já existe
 ```bash
+git clone https://github.com/KaiqueKlingelSantos/encontrapet.git
+cd encontrapet
 npm ci
+npm run lint
+npm run typecheck
 npm test
 npm run build
 ```
-A compilação completa ainda não foi executada com esta versão. Se `npm run build` falhar, corrija antes de seguir.
+Os mesmos passos rodam no GitHub Actions a cada envio e a cada PR (Node 22 e 26). Não use `npm audit fix --force`: ele pode trocar versões principais e quebrar a compilação.
 
 ## 2. Criar os recursos na Cloudflare
 ```bash
@@ -27,16 +32,25 @@ Configure a tela de consentimento com os links `/privacidade` e `/termos` e publ
 
 ## 4. Preencher os dados
 - `lib/site.ts`: responsável, CNPJ, endereço, e-mail e representante legal.
-- `wrangler.jsonc`: `database_id`, `SITE_URL` (sem barra no final), `GOOGLE_CLIENT_ID`, `ADMIN_EMAILS`.
+- `wrangler.jsonc`: `database_id`, `SITE_URL` (sem barra no final), `GOOGLE_CLIENT_ID`, `ADMIN_EMAILS`, `MAIL_FROM`.
 - Segredos de produção (nunca no Git):
 ```bash
 npx wrangler secret put GOOGLE_CLIENT_SECRET
 npx wrangler secret put SESSION_SECRET
+npx wrangler secret put RESEND_API_KEY   # avisos por e-mail (item 4.1)
 ```
+
+### 4.1 Avisos por e-mail
+O art. 16-E do Decreto 8.771/2016 exige confirmar o recebimento das denúncias e comunicar a decisão ao denunciante e ao autor. O site faz isso pelo [Resend](https://resend.com):
+1. Crie a conta, verifique o seu domínio e gere uma chave de API.
+2. Em `wrangler.jsonc`, preencha `MAIL_FROM` (ex.: `EncontraPet <avisos@seudominio.com.br>`).
+3. Grave a chave com `npx wrangler secret put RESEND_API_KEY`.
+
+O `npm run deploy` recusa publicar enquanto `MAIL_FROM` estiver com `PREENCHER`. Sem a chave, o site funciona, mas não envia e-mails: confira se ela foi gravada com `npx wrangler secret list`. Também são avisados os administradores, sobre denúncias, contestações e adoções novas, e os autores, sobre a análise da adoção.
 
 ## 5. Rodar no computador
 ```bash
-cp .dev.vars.example .dev.vars   # preencha
+cp .dev.vars.example .dev.vars   # no CMD: copy .dev.vars.example .dev.vars
 npm run db:local
 npm run dev                      # http://localhost:5173
 ```
@@ -67,7 +81,7 @@ Junte pelo menos 30 pares de fotos diferentes do mesmo animal. Publique uma de c
 Este projeto não é aconselhamento jurídico.
 - [ ] Revisar termos e política de privacidade.
 - [ ] CNPJ para operar e emitir nota dos patrocínios. Para provedores de aplicação, o art. 16-A (incluído pelo Decreto 12.975/2026, em vigor desde 20/07/2026) exige representante legal no país constituído como pessoa jurídica, com contato visível. A autoridade pode prever regras diferentes para pequenos provedores (art. 16-P): confirme se já há norma.
-- [ ] **Avisos por e-mail**: o art. 16-E, do mesmo decreto, manda confirmar o recebimento e comunicar a decisão ao denunciante e ao autor. Hoje isso aparece só na tela (protocolo e "Minha conta").
+- [ ] Configurar os avisos por e-mail (item 4.1) e confirmar com advogado se cobrem o art. 16-E. Denúncias sobre produtos da vitrine avisam só o denunciante: comunique a loja pelo contato do contrato.
 - [ ] Rotina diária em `/admin`: aprovar adoções e analisar denúncias. Não há moderação automática de imagens nem bloqueio de usuários.
 - [ ] Verificar normas municipais de Ourinhos sobre doação de animais.
 - [ ] Contrato com cada loja da vitrine (responsabilidade pelos produtos, preços, prazos). Mesmo sem receber pagamentos, o site pode ser acionado por consumidores: confirme com advogado.
