@@ -8,7 +8,8 @@ import { MemberGate } from "../../components/gate";
 import { Matches } from "../../components/matches";
 
 const STEPS = ["Foto", "Animal", "Local e contato"];
-const STEP_OF: Record<string, number> = { photoKey: 0, status: 0, name: 1, species: 1, color: 1, size: 1, gender: 1, description: 1 };
+const STEP_OF: Record<string, number> = { photoKey: 0, status: 0, name: 1, species: 1, color: 1, size: 1, gender: 1, age: 1, neutered: 1, vaccinated: 1, description: 1 };
+type Kind = "lost" | "seen" | "adoption";
 
 export function PublishForm() {
   return (
@@ -22,14 +23,16 @@ function Form() {
   const form = useRef<HTMLFormElement>(null);
   const uploaded = useRef<{ photo: Blob; key: string } | null>(null);
   const [step, setStep] = useState(0);
-  const [status, setStatus] = useState<"lost" | "seen">("lost");
+  const [status, setStatus] = useState<Kind>("lost");
+  const adoption = status === "adoption";
   const [photo, setPhoto] = useState<Blob | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ id: string; species: string } | null>(null);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("tipo") === "seen") setStatus("seen");
+    const kind = new URLSearchParams(window.location.search).get("tipo");
+    if (kind === "seen" || kind === "adoption") setStatus(kind);
   }, []);
 
   /** Valida só os campos do passo atual. Todos os passos continuam na tela (ocultos). */
@@ -62,6 +65,15 @@ function Form() {
     } finally { setBusy(false); }
   }
 
+  if (done && adoption) {
+    return (
+      <div className="success" role="status">
+        <strong>Enviado para análise!</strong> O animal aparece na página de adoção depois da aprovação. Acompanhe em Minha conta.
+        <div className="actions"><Link className="button" href="/meus-anuncios">Minha conta</Link></div>
+      </div>
+    );
+  }
+
   if (done) {
     return (
       <div>
@@ -81,7 +93,7 @@ function Form() {
       <div data-step="0" hidden={step !== 0}>
         <fieldset className="segmented">
           <legend>O que aconteceu?</legend>
-          {([["lost", "Meu animal sumiu"], ["seen", "Vi ou encontrei"]] as const).map(([value, label]) => (
+          {([["lost", "Meu animal sumiu"], ["seen", "Vi ou encontrei"], ["adoption", "Quero doar (adoção)"]] as const).map(([value, label]) => (
             <label key={value}><input type="radio" checked={status === value} onChange={() => setStatus(value)} name="tipo" />{label}</label>
           ))}
         </fieldset>
@@ -94,23 +106,37 @@ function Form() {
         <label>Cor<input name="color" required maxLength={60} placeholder="Ex.: caramelo e branco" /></label>
         <label>Porte<select name="size" required defaultValue=""><option value="" disabled>Selecione</option><option>Pequeno</option><option>Médio</option><option>Grande</option></select></label>
         <label>Sexo<select name="gender" defaultValue="Não informado"><option>Macho</option><option>Fêmea</option><option>Não informado</option></select></label>
-        <label className="full">Características<textarea name="description" required maxLength={1000} rows={4} placeholder="Coleira, manchas, comportamento…" /></label>
+        {adoption && (
+          <>
+            <label>Idade<select name="age" required defaultValue=""><option value="" disabled>Selecione</option><option>2 a 6 meses</option><option>6 a 12 meses</option><option>1 a 7 anos</option><option>Mais de 7 anos</option></select></label>
+            <label>Castrado<select name="neutered" required defaultValue=""><option value="" disabled>Selecione</option><option>Sim</option><option>Não</option><option>Não informado</option></select></label>
+            <label>Vacinado<select name="vaccinated" required defaultValue=""><option value="" disabled>Selecione</option><option>Sim</option><option>Parcialmente</option><option>Não</option><option>Não informado</option></select></label>
+          </>
+        )}
+        <label className="full">Características<textarea name="description" required maxLength={1000} rows={4} placeholder={adoption ? "Temperamento, convivência com crianças e outros animais, cuidados…" : "Coleira, manchas, comportamento…"} /></label>
       </div>
 
       <div data-step="2" hidden={step !== 2} className="grid">
         <label>Cidade<input name="city" required maxLength={80} defaultValue="Ourinhos" /></label>
         <label>Bairro<input name="neighborhood" required maxLength={80} /></label>
-        <label className="full">Ponto de referência (não informe seu endereço)<input name="reference" required maxLength={160} /></label>
-        <label>Data<input name="eventDate" type="date" required /></label>
+        {!adoption && (
+          <>
+            <label className="full">Ponto de referência (não informe seu endereço)<input name="reference" required maxLength={160} /></label>
+            <label>Data<input name="eventDate" type="date" required /></label>
+          </>
+        )}
         <label>Seu nome<input name="contactName" required maxLength={80} /></label>
         <label className="full">WhatsApp com DDD<input name="contactPhone" required inputMode="tel" maxLength={30} placeholder="(14) 99999-9999" /></label>
         <p className="full muted">Seu telefone não aparece na página: só é mostrado a quem entra na conta e pede o contato.</p>
+        {adoption && (
+          <label className="check full"><input type="checkbox" name="donation" required /> <span>É uma doação gratuita, sem cobrar nenhum valor, e entregarei o animal só a um adulto, de preferência com o <Link href="/termo-adocao" target="_blank">termo de adoção</Link> assinado.</span></label>
+        )}
       </div>
 
       {error && <p className="error" role="alert">{error}</p>}
       <div className="actions">
         {step > 0 && <button type="button" className="button ghost" onClick={() => setStep(step - 1)}>Voltar</button>}
-        <button type="submit" className="button" disabled={busy}>{step < 2 ? "Continuar" : busy ? "Publicando…" : "Publicar alerta"}</button>
+        <button type="submit" className="button" disabled={busy}>{step < 2 ? "Continuar" : busy ? "Enviando…" : adoption ? "Enviar para análise" : "Publicar alerta"}</button>
       </div>
     </form>
   );

@@ -25,9 +25,11 @@ export async function deleteAccount(context: Context) {
   await audit(context, user.id, "account:delete");
   const { results } = await db.prepare("SELECT id, photo_key FROM listings WHERE owner_id = ?").bind(user.id).all<{ id: string; photo_key: string }>();
   for (const row of results) await erase(context.env, row);
-  const orphans = await db.prepare("SELECT key FROM photos WHERE owner_id = ?").bind(user.id).all<{ key: string }>();
+  // Fotos de produtos pertencem ao anúncio da loja e seguem o prazo de guarda dele.
+  const mine = "owner_id = ? AND NOT EXISTS (SELECT 1 FROM products WHERE photo_key = photos.key)";
+  const orphans = await db.prepare(`SELECT key FROM photos WHERE ${mine}`).bind(user.id).all<{ key: string }>();
   for (const photo of orphans.results) await context.env.BUCKET.delete(photo.key);
-  await db.prepare("DELETE FROM photos WHERE owner_id = ?").bind(user.id).run();
+  await db.prepare(`DELETE FROM photos WHERE ${mine}`).bind(user.id).run();
   await db.prepare("DELETE FROM sightings WHERE sender_id = ?").bind(user.id).run();
   await db.prepare("DELETE FROM users WHERE id = ?").bind(user.id).run();
   return endSession(context, json({ ok: true }));

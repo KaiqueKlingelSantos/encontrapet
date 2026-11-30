@@ -22,7 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const listing = await load((await params).id);
   if (!listing) return { title: "Alerta não encontrado" };
   const title = `${statusLabel(listing)}: ${listing.name}`;
-  const description = `${listing.species} ${listing.color} em ${listing.neighborhood}, ${listing.city}. Ajude a compartilhar.`;
+  const call = listing.status === "adoption" ? "Adote ou compartilhe." : "Ajude a compartilhar.";
+  const description = `${listing.species} ${listing.color} em ${listing.neighborhood}, ${listing.city}. ${call}`;
   // A foto na prévia do link é o que faz o alerta circular no WhatsApp.
   const images = [new URL(listing.photoUrl, bindings.SITE_URL).toString()];
   return { title, description, openGraph: { title, description, images }, twitter: { card: "summary_large_image", title, description, images } };
@@ -31,24 +32,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ListingPage({ params }: Props) {
   const listing = await load((await params).id);
   if (!listing) notFound();
+  const adoption = listing.status === "adoption";
   return (
     <main className="container page">
-      <Link href="/animais">← Voltar aos alertas</Link>
+      <Link href={adoption ? "/adocao" : "/animais"}>{adoption ? "← Voltar à adoção" : "← Voltar aos alertas"}</Link>
       <article className="detail">
         <img src={listing.photoUrl} alt={`Foto de ${listing.name}`} />
         <div>
           <span className={`tag ${listing.status}`}>{statusLabel(listing)}</span>
           <h1>{listing.name}</h1>
           <p className="lead">{listing.neighborhood}, {listing.city}</p>
-          <p className="muted">{listing.reference} · {date(listing.eventDate)}</p>
+          {!adoption && <p className="muted">{listing.reference} · {date(listing.eventDate)}</p>}
           <dl className="facts">
             <div><dt>Espécie</dt><dd>{listing.species}</dd></div>
             <div><dt>Cor</dt><dd>{listing.color}</dd></div>
             <div><dt>Porte</dt><dd>{listing.size}</dd></div>
             <div><dt>Sexo</dt><dd>{listing.gender}</dd></div>
+            {adoption && (
+              <>
+                <div><dt>Idade</dt><dd>{listing.age}</dd></div>
+                <div><dt>Castrado</dt><dd>{listing.neutered}</dd></div>
+                <div><dt>Vacinado</dt><dd>{listing.vaccinated}</dd></div>
+              </>
+            )}
           </dl>
           <p className="description">{listing.description}</p>
-          <Actions id={listing.id} name={listing.name} />
+          {adoption && <p className="notice">Adoção é gratuita: não pague nada. Conheça o animal antes e assine o <Link href="/termo-adocao">termo de adoção responsável</Link>. As informações de saúde são declaradas por quem publicou.</p>}
+          <Actions id={listing.id} name={listing.name} adoption={adoption} />
         </div>
       </article>
       <Sponsors />

@@ -6,6 +6,7 @@ import { api, date, message, useApi, type Listing, type Me } from "../../compone
 import { statusLabel } from "../../components/ui";
 
 type Mine = Listing & {
+  reviewNote: string | null;
   sightings: { senderName: string; place: string; message: string; phone: string | null; createdAt: number }[];
   moderation: { protocol: string; status: string; note: string }[];
 };
@@ -46,11 +47,17 @@ function Dashboard({ me }: { me: Me }) {
             <span className={`tag ${listing.status}`}>{statusLabel(listing)}</span>
             <h2>{listing.name}</h2>
             <p className="muted">{listing.neighborhood}, {listing.city} · {date(listing.eventDate)}</p>
+            {listing.state === "pending" && <p className="notice">Aguardando aprovação para aparecer na página de adoção.</p>}
+            {listing.state === "rejected" && <p className="notice">Não aprovado. Motivo: {listing.reviewNote}. Você pode excluir e enviar novamente.</p>}
             {listing.moderation.map((item) => <p key={item.protocol} className="notice">Moderação: anúncio {item.status === "removed" ? "removido" : "mantido"}. Motivo: {item.note}. <Link href={`/denunciar?protocolo=${item.protocol}`}>Ver ou contestar</Link></p>)}
-            <h3>Pistas recebidas ({listing.sightings.length})</h3>
-            {listing.sightings.map((item) => <blockquote key={`${item.createdAt}-${item.senderName}`}><strong>{item.place}</strong><br />{item.message}<br /><span className="muted">{item.senderName} · {date(item.createdAt)}{item.phone ? ` · ${item.phone}` : ""}</span></blockquote>)}
+            {listing.status !== "adoption" && (
+              <>
+                <h3>Pistas recebidas ({listing.sightings.length})</h3>
+                {listing.sightings.map((item) => <blockquote key={`${item.createdAt}-${item.senderName}`}><strong>{item.place}</strong><br />{item.message}<br /><span className="muted">{item.senderName} · {date(item.createdAt)}{item.phone ? ` · ${item.phone}` : ""}</span></blockquote>)}
+              </>
+            )}
             <div className="actions">
-              {listing.state === "active" && <><Link className="button ghost" href={`/animais/${listing.id}`}>Ver anúncio</Link>{confirmButton(`r${listing.id}`, "Marcar como reencontrado", () => run(`/api/listings/${listing.id}/resolve`, "POST", reload))}</>}
+              {listing.state === "active" && <><Link className="button ghost" href={`/animais/${listing.id}`}>Ver anúncio</Link>{confirmButton(`r${listing.id}`, listing.status === "adoption" ? "Marcar como adotado" : "Marcar como reencontrado", () => run(`/api/listings/${listing.id}/resolve`, "POST", reload))}</>}
               {confirmButton(`d${listing.id}`, "Excluir", () => run(`/api/listings/${listing.id}`, "DELETE", reload))}
             </div>
           </div>

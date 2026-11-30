@@ -37,9 +37,10 @@ h2 { font-size: 1.35rem; margin-top: 1.4em; }
 
 .title-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 10px; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; padding: 0; list-style: none; }
-.card a { display: grid; gap: 4px; height: 100%; align-content: start; padding-bottom: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); text-decoration: none; }
+.card > a, .card > div { display: grid; gap: 4px; height: 100%; align-content: start; padding-bottom: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); text-decoration: none; }
 .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--line); }
-.card a > :not(img) { margin-inline: 14px; }
+.card > a > :not(img), .card > div > :not(img) { margin-inline: 14px; }
+.price { font-size: 1.3rem; font-weight: 800; }
 .tag { justify-self: start; display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .75rem; font-weight: 800; text-transform: uppercase; background: #d7efe9; color: #0b4a41; }
 .tag.lost { background: #fbe0da; color: #8f2514; }
 .card .tag { margin-top: 8px; }

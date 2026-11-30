@@ -13,6 +13,8 @@ export default function PrivacyPage() {
       <ul>
         <li><strong>Conta:</strong> nome, e-mail e identificador do Google, para identificar quem publica (execução do serviço).</li>
         <li><strong>Alertas:</strong> foto, dados do animal, bairro, referência, nome e telefone de contato, para ajudar no reencontro (execução do serviço). A foto e os dados do animal são públicos. O telefone só é mostrado a usuários conectados que pedem o contato.</li>
+        <li><strong>Adoção:</strong> dados do animal e do responsável, conferidos pela administração antes de publicar; o telefone segue a mesma proteção dos alertas.</li>
+        <li><strong>Lojas parceiras:</strong> nome, CNPJ, endereço e WhatsApp comercial aparecem na vitrine; contamos quantos cliques cada produto recebe, sem identificar quem clicou.</li>
         <li><strong>Pistas:</strong> local, mensagem, seu nome e, se quiser, telefone, entregues a quem publicou o alerta.</li>
         <li><strong>Denúncias:</strong> nome, e-mail e relato, para analisar e responder (obrigação legal).</li>
         <li><strong>Registros de acesso:</strong> endereço IP, porta, data, hora e ação, guardados por 6 meses (obrigação legal).</li>

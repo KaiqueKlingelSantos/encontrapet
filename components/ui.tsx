@@ -10,6 +10,8 @@ export function Header() {
         <Link className="brand" href="/"><img src="/logo-encontrapet.png" alt="" width={40} height={40} />Encontra<strong>Pet</strong></Link>
         <nav aria-label="Principal">
           <Link href="/animais">Alertas</Link>
+          <Link href="/adocao">Adoção</Link>
+          <Link href="/lojas">Lojas</Link>
           <Link href="/procurar">Buscar por foto</Link>
           <Link href="/meus-anuncios">Minha conta</Link>
           <Link className="button" href="/publicar">Publicar</Link>
@@ -49,8 +51,13 @@ export function Page({ title, intro, children, narrow = false }: { title: string
   );
 }
 
-export const statusLabel = (listing: Pick<Listing, "status" | "state">) =>
-  listing.state === "resolved" ? "Reencontrado" : listing.state === "removed" ? "Removido" : listing.status === "lost" ? "Desaparecido" : "Avistado";
+export function statusLabel({ status, state }: Pick<Listing, "status" | "state">) {
+  if (state === "pending") return "Em análise";
+  if (state === "rejected") return "Não aprovado";
+  if (state === "removed") return "Removido";
+  if (state === "resolved") return status === "adoption" ? "Adotado" : "Reencontrado";
+  return { lost: "Desaparecido", seen: "Avistado", adoption: "Para adoção" }[status];
+}
 
 export function Cards({ listings }: { listings: Listing[] }) {
   return (
@@ -62,7 +69,7 @@ export function Cards({ listings }: { listings: Listing[] }) {
             <span className={`tag ${listing.status}`}>{statusLabel(listing)}</span>
             <strong>{listing.name}</strong>
             <span>{listing.species} · {listing.color} · {listing.size}</span>
-            <span className="muted">{listing.neighborhood}, {listing.city} · {date(listing.eventDate)}</span>
+            <span className="muted">{listing.neighborhood}, {listing.city} · {listing.status === "adoption" ? listing.age : date(listing.eventDate)}</span>
           </Link>
         </li>
       ))}

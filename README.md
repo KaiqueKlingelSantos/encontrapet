@@ -8,6 +8,8 @@ Plataforma para encontrar animais perdidos em Ourinhos e região, com busca por 
 - publicação em três etapas e filtros por situação, espécie, porte e texto;
 - login com Google; telefone exibido apenas a usuários conectados;
 - pistas entregues ao responsável e encerramento do alerta;
+- adoção gratuita com aprovação antes da publicação e modelo de termo;
+- vitrine de lojas parceiras, com pedido pelo WhatsApp da loja (sem pagamento no site);
 - denúncia com protocolo, decisão fundamentada e contestação;
 - exportação e exclusão dos dados do usuário;
 - patrocínios identificados como publicidade, com contagem de cliques.

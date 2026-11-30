@@ -9,9 +9,17 @@ export default function TermsPage() {
   return (
     <Page narrow title="Termos de uso" intro="Versão de 30/11/2026.">
       <h2>O serviço</h2>
-      <p>O EncontraPet, operado por {SITE.operatorName} ({SITE.operatorDocument}), divulga animais desaparecidos e avistados. É gratuito para quem procura ou ajuda. A manutenção vem de patrocínios identificados como publicidade.</p>
+      <p>O EncontraPet, operado por {SITE.operatorName} ({SITE.operatorDocument}), divulga animais desaparecidos, avistados e para adoção, e mostra produtos de lojas parceiras. É gratuito para quem procura, ajuda, doa ou adota. A manutenção vem de patrocínios identificados como publicidade.</p>
       <h2>Quem pode usar</h2>
       <p>Para publicar, ver contatos ou enviar pistas é preciso ter 18 anos ou mais e uma conta.</p>
+      <h2>Adoção</h2>
+      <ul>
+        <li>Somente doação gratuita de cães e gatos com 2 meses ou mais. É proibido vender ou cobrar taxas.</li>
+        <li>Os anúncios passam por conferência e podem ser recusados com motivo informado. A aprovação não garante saúde, comportamento ou idoneidade de ninguém.</li>
+        <li>As informações de saúde são declaradas por quem publica. O acordo de adoção é feito entre doador e adotante.</li>
+      </ul>
+      <h2>Lojas parceiras</h2>
+      <p>A vitrine é publicidade paga pelas lojas. Cada loja é a responsável por seus produtos, preços, estoque, pagamento, entrega, trocas, garantia e atendimento ao consumidor. O EncontraPet não vende, não recebe pagamentos e não participa da compra. É proibido anunciar animais, medicamentos ou produtos ilegais.</p>
       <h2>Suas responsabilidades</h2>
       <ul>
         <li>Publicar informações verdadeiras e fotos que você tem direito de usar.</li>

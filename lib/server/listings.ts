@@ -3,12 +3,14 @@ import { HttpError, json, readJson } from "./http.ts";
 import { MAX_PHOTO_BYTES, sanitizeJpeg } from "./images.ts";
 import { decodeVector, embedImage, encodeVector, rank } from "./similarity.ts";
 import type { Db, Env } from "./types.ts";
-import { PHOTO_KEY, SPECIES, STATUSES, SIZES, validateListing, validateSighting } from "./validation.ts";
+import { LIVE_PRODUCT } from "./shops.ts";
+import { LISTING_STATUSES, PHOTO_KEY, SPECIES, STATUSES, SIZES, validateListing, validateSighting } from "./validation.ts";
 
 type Row = {
-  id: string; owner_id: string; status: "lost" | "seen"; state: "active" | "resolved" | "removed"; name: string; species: string;
+  id: string; owner_id: string; status: "lost" | "seen" | "adoption"; state: "active" | "resolved" | "removed" | "pending" | "rejected"; name: string; species: string;
   color: string; size: string; gender: string; neighborhood: string; city: string; reference: string; event_date: string;
   description: string; contact_name: string; contact_phone: string; photo_key: string; created_at: number;
+  age: string | null; neutered: string | null; vaccinated: string | null; review_note: string | null;
 };
 
 /** Campos que qualquer visitante pode ver. Contato e dono ficam de fora de propósito. */
@@ -16,7 +18,7 @@ export function publicListing(row: Row) {
   return {
     id: row.id, status: row.status, state: row.state, name: row.name, species: row.species, color: row.color, size: row.size,
     gender: row.gender, neighborhood: row.neighborhood, city: row.city, reference: row.reference, eventDate: row.event_date,
-    description: row.description, photoUrl: `/api/photos/${row.photo_key}`, createdAt: row.created_at,
+    description: row.description, age: row.age, neutered: row.neutered, vaccinated: row.vaccinated, photoUrl: `/api/photos/${row.photo_key}`, createdAt: row.created_at,
   };
 }
 export type PublicListing = ReturnType<typeof publicListing>;
@@ -34,10 +36,12 @@ async function activeOrFail(db: Db, id: string) {
 export async function list({ env, url }: Context) {
   const where = ["state = 'active'"];
   const values: unknown[] = [];
-  for (const [param, options] of [["status", STATUSES], ["species", SPECIES], ["size", SIZES]] as const) {
+  for (const [param, options] of [["status", LISTING_STATUSES], ["species", SPECIES], ["size", SIZES]] as const) {
     const value = url.searchParams.get(param);
     if (value && (options as readonly string[]).includes(value)) { where.push(`${param} = ?`); values.push(value); }
   }
+  // Sem filtro de situação, a lista é de perdidos e avistados; adoção tem página própria.
+  if (!(LISTING_STATUSES as readonly string[]).includes(url.searchParams.get("status") ?? "")) where.push("status <> 'adoption'");
   const query = url.searchParams.get("q")?.trim().slice(0, 60);
   if (query) {
     const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
@@ -55,7 +59,7 @@ export async function list({ env, url }: Context) {
 
 export async function stats({ env }: Context) {
   const row = await env.DB.prepare(
-    "SELECT COUNT(CASE WHEN state = 'active' THEN 1 END) AS active, COUNT(CASE WHEN state = 'resolved' THEN 1 END) AS reunited FROM listings",
+    "SELECT COUNT(CASE WHEN state = 'active' THEN 1 END) AS active, COUNT(CASE WHEN state = 'resolved' THEN 1 END) AS reunited FROM listings WHERE status <> 'adoption'",
   ).first<{ active: number; reunited: number }>();
   return json({ active: row?.active ?? 0, reunited: row?.reunited ?? 0 });
 }
@@ -91,11 +95,13 @@ export async function uploadPhoto(context: Context) {
 export async function servePhoto(context: Context, key: string) {
   const missing = new HttpError(404, "Foto não encontrada.");
   if (!PHOTO_KEY.test(key)) throw missing;
-  const row = await context.env.DB.prepare("SELECT p.owner_id, l.state FROM photos p LEFT JOIN listings l ON l.photo_key = p.key WHERE p.key = ?")
-    .bind(key)
-    .first<{ owner_id: string; state: string | null }>();
+  const row = await context.env.DB.prepare(
+    `SELECT p.owner_id, l.state,
+       EXISTS (SELECT 1 FROM products pr JOIN sponsors s ON s.id = pr.sponsor_id WHERE pr.photo_key = p.key AND ${LIVE_PRODUCT}) AS product
+     FROM photos p LEFT JOIN listings l ON l.photo_key = p.key WHERE p.key = ?`,
+  ).bind(context.now, context.now, key).first<{ owner_id: string; state: string | null; product: number }>();
   if (!row) throw missing;
-  const open = row.state === "active";
+  const open = row.state === "active" || row.product === 1;
   if (!open) {
     const viewer = await currentUser(context);
     if (viewer?.id !== row.owner_id && !isAdmin(context.env, viewer)) throw missing;
@@ -113,17 +119,20 @@ export async function create(context: Context) {
   if (!result.ok) throw new HttpError(400, result.error, result.field);
   const value = result.value;
   const free = await context.env.DB.prepare(
-    "SELECT key FROM photos WHERE key = ? AND owner_id = ? AND NOT EXISTS (SELECT 1 FROM listings WHERE photo_key = photos.key)",
+    `SELECT key FROM photos WHERE key = ? AND owner_id = ?
+     AND NOT EXISTS (SELECT 1 FROM listings WHERE photo_key = photos.key) AND NOT EXISTS (SELECT 1 FROM products WHERE photo_key = photos.key)`,
   ).bind(value.photoKey, user.id).first();
   if (!free) throw new HttpError(400, "Envie a foto novamente.", "photoKey");
   await limit(context, `publish:${user.id}`, 10, DAY);
   const id = crypto.randomUUID().replaceAll("-", "").slice(0, 16);
+  // Adoção só vai ao ar depois que a administração confere.
+  const pending = value.status === "adoption";
   await context.env.DB.prepare(
-    `INSERT INTO listings (id, owner_id, status, name, species, color, size, gender, neighborhood, city, reference, event_date, description, contact_name, contact_phone, photo_key, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).bind(id, user.id, value.status, value.name, value.species, value.color, value.size, value.gender, value.neighborhood, value.city, value.reference, value.eventDate, value.description, value.contactName, value.contactPhone, value.photoKey, context.now).run();
+    `INSERT INTO listings (id, owner_id, status, name, species, color, size, gender, neighborhood, city, reference, event_date, description, contact_name, contact_phone, photo_key, created_at, state, age, neutered, vaccinated)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+  ).bind(id, user.id, value.status, value.name, value.species, value.color, value.size, value.gender, value.neighborhood, value.city, value.reference, value.eventDate, value.description, value.contactName, value.contactPhone, value.photoKey, context.now, pending ? "pending" : "active", value.age, value.neutered, value.vaccinated).run();
   await audit(context, user.id, "publish");
-  return json({ id }, 201);
+  return json({ id, pending }, 201);
 }
 
 export async function resolve(context: Context, id: string) {
@@ -165,6 +174,7 @@ export async function mine(context: Context) {
   return json({
     listings: owned.map((row) => ({
       ...publicListing(row),
+      reviewNote: row.review_note,
       sightings: sightings.filter((item) => item.listing_id === row.id),
       moderation: moderation.filter((item) => item.listing_id === row.id),
     })),
@@ -176,7 +186,8 @@ export async function contact(context: Context, id: string) {
   await limit(context, `contact:${user.id}`, 20, HOUR);
   const row = await activeOrFail(context.env.DB, id);
   await audit(context, user.id, "contact");
-  const text = `Olá! Vi o alerta de ${row.name} no EncontraPet: ${new URL(`/animais/${row.id}`, context.env.SITE_URL)}`;
+  const intro = row.status === "adoption" ? `Olá! Quero adotar ${row.name}, que vi no EncontraPet:` : `Olá! Vi o alerta de ${row.name} no EncontraPet:`;
+  const text = `${intro} ${new URL(`/animais/${row.id}`, context.env.SITE_URL)}`;
   return json({ name: row.contact_name, whatsapp: `https://wa.me/55${row.contact_phone}?text=${encodeURIComponent(text)}` });
 }
 
@@ -184,6 +195,7 @@ export async function addSighting(context: Context, id: string) {
   const user = await requireMember(context);
   await limit(context, `sighting:${user.id}`, 10, HOUR);
   const row = await activeOrFail(context.env.DB, id);
+  if (row.status === "adoption") throw new HttpError(400, "Anúncios de adoção não recebem pistas. Fale com o responsável.");
   const result = validateSighting(await readJson(context.request));
   if (!result.ok) throw new HttpError(400, result.error, result.field);
   await context.env.DB.prepare("INSERT INTO sightings (id, listing_id, sender_id, sender_name, place, message, phone, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")

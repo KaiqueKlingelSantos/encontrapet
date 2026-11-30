@@ -7,9 +7,10 @@ import { Cards } from "../../components/ui";
 const EMPTY = { q: "", status: "", species: "", size: "" };
 const PAGE = 24;
 
-export function Browser() {
-  const [filters, setFilters] = useState(EMPTY);
-  const [applied, setApplied] = useState(EMPTY);
+export function Browser({ adoption = false }: { adoption?: boolean }) {
+  const initial = adoption ? { ...EMPTY, status: "adoption" } : EMPTY;
+  const [filters, setFilters] = useState(initial);
+  const [applied, setApplied] = useState(initial);
   const [offset, setOffset] = useState(0);
 
   useEffect(() => {
@@ -32,12 +33,12 @@ export function Browser() {
     <>
       <div className="filters">
         <label>Buscar<input value={filters.q} onChange={(event) => setFilters({ ...filters, q: event.target.value })} placeholder="Nome, cor ou bairro" /></label>
-        {select("status", "Situação", [["lost", "Desaparecidos"], ["seen", "Avistados"]])}
+        {!adoption && select("status", "Situação", [["lost", "Desaparecidos"], ["seen", "Avistados"]])}
         {select("species", "Espécie", [["Cachorro", "Cachorro"], ["Gato", "Gato"]])}
         {select("size", "Porte", [["Pequeno", "Pequeno"], ["Médio", "Médio"], ["Grande", "Grande"]])}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
-      {data && (data.listings.length ? <Cards listings={data.listings} /> : <div className="panel"><p>Nenhum alerta com esses filtros.</p><button type="button" className="button ghost" onClick={() => setFilters(EMPTY)}>Limpar filtros</button></div>)}
+      {data && (data.listings.length ? <Cards listings={data.listings} /> : <div className="panel"><p>{adoption ? "Nenhum animal para adoção com esses filtros." : "Nenhum alerta com esses filtros."}</p><button type="button" className="button ghost" onClick={() => setFilters(initial)}>Limpar filtros</button></div>)}
       {data && (offset > 0 || data.more) && (
         <div className="actions">
           <button type="button" className="button ghost" disabled={!offset} onClick={() => setOffset(offset - PAGE)}>Anteriores</button>

@@ -1,9 +1,11 @@
 import * as account from "./account.ts";
+import * as adoptions from "./adoptions.ts";
 import * as auth from "./auth.ts";
 import type { Context, Deps } from "./context.ts";
 import { HttpError, json } from "./http.ts";
 import * as listings from "./listings.ts";
 import * as moderation from "./moderation.ts";
+import * as shops from "./shops.ts";
 import * as sponsors from "./sponsors.ts";
 import type { Env } from "./types.ts";
 
@@ -38,6 +40,13 @@ const routes: [string, RegExp, Handler][] = ([
   ["GET", "/api/admin/sponsors", sponsors.all],
   ["POST", "/api/admin/sponsors", sponsors.create],
   ["POST", `/api/admin/sponsors/${ID}/end`, sponsors.end],
+  ["GET", "/api/admin/adoptions", adoptions.queue],
+  ["POST", `/api/admin/adoptions/${ID}`, adoptions.review],
+  ["GET", "/api/shops", shops.list],
+  ["GET", `/api/products/${ID}/visit`, shops.visit],
+  ["GET", "/api/admin/products", shops.all],
+  ["POST", "/api/admin/products", shops.create],
+  ["POST", `/api/admin/products/${ID}/end`, shops.end],
   ["GET", "/api/account/export", account.exportData],
   ["DELETE", "/api/account", account.deleteAccount],
 ] as [string, string, Handler][]).map(([method, path, handler]) => [method, new RegExp(`^${path}$`), handler]);

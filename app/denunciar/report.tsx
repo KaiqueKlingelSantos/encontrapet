@@ -47,7 +47,7 @@ export function Report() {
         <div className="success" role="status"><strong>Denúncia recebida.</strong> Anote seu protocolo: <code>{created}</code></div>
       ) : (
         <form className="panel" onSubmit={send}>
-          <label>Código do anúncio (final do endereço da página)<input name="listingId" required value={listingId} onChange={(event) => setListingId(event.target.value)} /></label>
+          <label>Código do anúncio ou produto (vem preenchido pelo link “Denunciar”)<input name="listingId" required value={listingId} onChange={(event) => setListingId(event.target.value)} /></label>
           <label>Motivo<select name="reason" required defaultValue=""><option value="" disabled>Selecione</option>{Object.entries(REASONS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
           <label>Explique o problema e por que é irregular<textarea name="details" required rows={4} maxLength={1000} /></label>
           <label>Seu nome<input name="reporterName" required maxLength={80} /></label>

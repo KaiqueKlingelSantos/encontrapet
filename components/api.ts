@@ -49,6 +49,7 @@ export { date } from "./format";
 
 export type Me = { user: { name: string; email: string; termsAccepted: boolean } | null; admin: boolean };
 export type Listing = {
-  id: string; status: "lost" | "seen"; state: "active" | "resolved" | "removed"; name: string; species: string; color: string;
+  id: string; status: "lost" | "seen" | "adoption"; state: "active" | "resolved" | "removed" | "pending" | "rejected"; name: string; species: string; color: string;
   size: string; gender: string; neighborhood: string; city: string; reference: string; eventDate: string; description: string; photoUrl: string;
+  age: string | null; neutered: string | null; vaccinated: string | null;
 };

@@ -6,11 +6,22 @@ import type { Env } from "./types.ts";
 export async function purge(env: Env, now: number) {
   const db = env.DB;
   await db.prepare("DELETE FROM access_logs WHERE at < ?").bind(now - 184 * DAY).run();
-  await db.prepare("DELETE FROM sponsors WHERE ends_at < ?").bind(now - 366 * DAY).run();
+  // Anúncios publicitários (inclusive produtos) ficam guardados por 1 ano após saírem do ar.
+  const limit = now - 366 * DAY;
+  const expired = await db.prepare(
+    "SELECT pr.id, pr.photo_key FROM products pr LEFT JOIN sponsors s ON s.id = pr.sponsor_id WHERE pr.ended_at < ? OR s.ends_at < ?",
+  ).bind(limit, limit).all<{ id: string; photo_key: string }>();
+  for (const row of expired.results) {
+    await env.BUCKET.delete(row.photo_key);
+    await db.prepare("DELETE FROM photos WHERE key = ?").bind(row.photo_key).run();
+    await db.prepare("DELETE FROM products WHERE id = ?").bind(row.id).run();
+  }
+  await db.prepare("DELETE FROM sponsors WHERE ends_at < ?").bind(limit).run();
   await db.prepare("DELETE FROM rate_limits WHERE window_start < ?").bind(now - 2 * DAY).run();
 
   const orphans = await db.prepare(
-    "SELECT key FROM photos WHERE created_at < ? AND NOT EXISTS (SELECT 1 FROM listings WHERE photo_key = photos.key) LIMIT 200",
+    `SELECT key FROM photos WHERE created_at < ? AND NOT EXISTS (SELECT 1 FROM listings WHERE photo_key = photos.key)
+     AND NOT EXISTS (SELECT 1 FROM products WHERE photo_key = photos.key) LIMIT 200`,
   ).bind(now - DAY).all<{ key: string }>();
   for (const { key } of orphans.results) {
     await env.BUCKET.delete(key);

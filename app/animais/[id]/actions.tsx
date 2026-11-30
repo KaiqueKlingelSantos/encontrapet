@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { api, message } from "../../../components/api";
 import { MemberGate } from "../../../components/gate";
 
-export function Actions({ id, name }: { id: string; name: string }) {
+export function Actions({ id, name, adoption }: { id: string; name: string; adoption: boolean }) {
   const [open, setOpen] = useState<"contact" | "sighting" | null>(null);
   const [contact, setContact] = useState<{ name: string; whatsapp: string } | null>(null);
   const [sent, setSent] = useState(false);
@@ -18,7 +18,7 @@ export function Actions({ id, name }: { id: string; name: string }) {
   }
 
   async function share() {
-    const data = { title: `Ajude a encontrar: ${name}`, url: window.location.href };
+    const data = { title: adoption ? `Para adoção: ${name}` : `Ajude a encontrar: ${name}`, url: window.location.href };
     if (navigator.share) { await navigator.share(data).catch(() => undefined); return; }
     await run(async () => { await navigator.clipboard.writeText(data.url); setFeedback("Link copiado."); });
   }
@@ -32,8 +32,8 @@ export function Actions({ id, name }: { id: string; name: string }) {
   return (
     <div>
       <div className="actions">
-        <button type="button" className="button" onClick={() => setOpen("contact")}>Falar com o responsável</button>
-        <button type="button" className="button ghost" onClick={() => setOpen("sighting")}>Tenho uma pista</button>
+        <button type="button" className="button" onClick={() => setOpen("contact")}>{adoption ? "Quero adotar" : "Falar com o responsável"}</button>
+        {!adoption && <button type="button" className="button ghost" onClick={() => setOpen("sighting")}>Tenho uma pista</button>}
         <button type="button" className="button ghost" onClick={share}>Compartilhar</button>
       </div>
       {feedback && <p className="error" role="alert">{feedback}</p>}

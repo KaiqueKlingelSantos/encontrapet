@@ -15,6 +15,7 @@ export default function Home() {
             <Link className="choice lost" href="/publicar?tipo=lost"><strong>Perdi meu animal</strong><span>Publicar um alerta de desaparecido</span></Link>
             <Link className="choice seen" href="/publicar?tipo=seen"><strong>Vi ou encontrei um</strong><span>Avisar a família com uma foto</span></Link>
             <Link className="choice" href="/procurar"><strong>Buscar por foto</strong><span>Comparar sem precisar publicar</span></Link>
+            <Link className="choice" href="/adocao"><strong>Quero adotar</strong><span>Animais para doação gratuita</span></Link>
           </div>
         </div>
       </section>

@@ -68,10 +68,18 @@ Este projeto não é aconselhamento jurídico.
 - [ ] Revisar termos e política de privacidade.
 - [ ] CNPJ para operar e emitir nota dos patrocínios. Para provedores de aplicação, o art. 16-A (incluído pelo Decreto 12.975/2026, em vigor desde 20/07/2026) exige representante legal no país constituído como pessoa jurídica, com contato visível. A autoridade pode prever regras diferentes para pequenos provedores (art. 16-P): confirme se já há norma.
 - [ ] **Avisos por e-mail**: o art. 16-E, do mesmo decreto, manda confirmar o recebimento e comunicar a decisão ao denunciante e ao autor. Hoje isso aparece só na tela (protocolo e "Minha conta").
-- [ ] Rotina diária em `/admin`: não há moderação automática de imagens nem bloqueio de usuários.
+- [ ] Rotina diária em `/admin`: aprovar adoções e analisar denúncias. Não há moderação automática de imagens nem bloqueio de usuários.
+- [ ] Verificar normas municipais de Ourinhos sobre doação de animais.
+- [ ] Contrato com cada loja da vitrine (responsabilidade pelos produtos, preços, prazos). Mesmo sem receber pagamentos, o site pode ser acionado por consumidores: confirme com advogado.
 - [ ] Confirmar o alcance dos registros de acesso (hoje: login e ações; não cada página visitada).
 - [ ] Registro das operações de tratamento e plano de resposta a incidentes (LGPD).
 - [ ] Acordo por escrito com o coautor e verificação das regras da faculdade antes de faturar.
+
+## Adoção
+Cada anúncio fica "em análise" até ser aprovado em `/admin`. Antes de aprovar, confira foto, descrição, se não há cobrança e, no começo, se a pessoa ou ONG é conhecida.
+
+## Vitrine de lojas
+Cadastre o patrocínio em `/admin` com CNPJ, WhatsApp e endereço, depois os produtos (foto, descrição e preço enviados pela loja, com autorização de uso das imagens). Os produtos saem do ar quando o patrocínio termina. Ao renovar, cadastre um novo patrocínio e os produtos novamente.
 
 ## Primeiros patrocinadores
 1. Faça um piloto gratuito e junte números reais (alertas, cliques, reencontros).
