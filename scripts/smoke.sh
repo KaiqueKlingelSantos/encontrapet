@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Teste de fumaça: liga o site compilado no runtime local da Cloudflare e confere páginas e API.
 # Uso: npm run build && npm run db:local && bash scripts/smoke.sh
+# Roda sem as ligações remotas (IA), então não exige login na Cloudflare.
 set -u
 PORT=${PORT:-4173}
 BASE="http://localhost:$PORT"
-npx vite preview --port "$PORT" --strictPort > smoke.log 2>&1 &
+CF_REMOTE_BINDINGS=false npx vite preview --port "$PORT" --strictPort > smoke.log 2>&1 &
 PID=$!
 trap 'kill $PID 2>/dev/null' EXIT
 for _ in $(seq 1 60); do curl -fs -o /dev/null "$BASE/api/stats" && break; sleep 2; done
