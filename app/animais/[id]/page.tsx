@@ -1,48 +1,67 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Footer, Header, PetCard } from "../../ui";
-import { getPet, pets } from "../../../lib/pets";
-import { getStoredPet } from "../../../lib/server-pets";
-import { SightingForm } from "./sighting-form";
+import { env } from "cloudflare:workers";
+import { date } from "../../../components/format";
+import { Sponsors } from "../../../components/sponsors";
+import { statusLabel } from "../../../components/ui";
+import { findActive, publicListing } from "../../../lib/server/listings";
+import type { Env } from "../../../lib/server/types";
+import { Actions } from "./actions";
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
-  const { id } = await params;
-  const pet = getPet(id) ?? await getStoredPet(id);
-  if (!pet) return { title: "Alerta não encontrado", openGraph: { images: [] }, twitter: { images: [] } };
-  const description = `${pet.name} — ${pet.status === "lost" ? "desaparecido" : "avistado"} em ${pet.neighborhood}, ${pet.city}.`;
-  return { title: pet.name, description, openGraph: { title: `${pet.name} | EncontraPet`, description, images: [] }, twitter: { title: `${pet.name} | EncontraPet`, description, images: [] } };
+export const dynamic = "force-dynamic";
+type Props = { params: Promise<{ id: string }> };
+const bindings = env as unknown as Env;
+
+async function load(id: string) {
+  const row = await findActive(bindings.DB, id);
+  return row ? publicListing(row) : null;
 }
 
-export default async function AnimalDetailPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params;
-  const pet = getPet(id) ?? await getStoredPet(id);
-  if (!pet) notFound();
-  const whatsapp = pet.contactPhone.replace(/\D/g, "");
-  const related = pets.filter((item) => item.id !== pet.id).slice(0, 3);
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const listing = await load((await params).id);
+  if (!listing) return { title: "Alerta não encontrado" };
+  const title = `${statusLabel(listing)}: ${listing.name}`;
+  const call = listing.status === "adoption" ? "Adote ou compartilhe." : "Ajude a compartilhar.";
+  const description = `${listing.species} ${listing.color} em ${listing.neighborhood}, ${listing.city}. ${call}`;
+  // A foto na prévia do link é o que faz o alerta circular no WhatsApp.
+  const images = [new URL(listing.photoUrl, bindings.SITE_URL).toString()];
+  return { title, description, openGraph: { title, description, images }, twitter: { card: "summary_large_image", title, description, images } };
+}
 
+export default async function ListingPage({ params }: Props) {
+  const listing = await load((await params).id);
+  if (!listing) notFound();
+  const adoption = listing.status === "adoption";
   return (
-    <main>
-      <Header />
-      <section className="detail-section container">
-        <Link className="back-link" href="/animais">← Voltar para os alertas</Link>
-        <div className="detail-grid">
-          <div className={`detail-art pet-art ${pet.artClass}`}>
-            {pet.imageUrl ? <img className="pet-uploaded-image" src={pet.imageUrl} alt={`${pet.name}, ${pet.breed}`} /> : <span className="pet-letter" aria-label={pet.species}>{pet.species === "Cachorro" ? "C" : "G"}</span>}
-            <span className={`status-pill ${pet.status}`}><i />{pet.status === "lost" ? "Desaparecido" : "Avistado"}</span>
-          </div>
-          <div className="detail-content">
-            <div className="detail-title"><div><span className="kicker">ALERTA #{pet.id.toUpperCase()}</span><h1>{pet.name}</h1><p>{pet.breed}</p></div><button className="share-button" type="button" aria-label="Compartilhar alerta">↗</button></div>
-            <div className="detail-location"><span>⌖</span><div><strong>{pet.neighborhood}, {pet.city} — SP</strong><p>{pet.reference} · {pet.date}</p></div></div>
-            <div className="facts-grid"><div><span>Espécie</span><strong>{pet.species}</strong></div><div><span>Cor</span><strong>{pet.color}</strong></div><div><span>Porte</span><strong>{pet.size}</strong></div><div><span>Sexo</span><strong>{pet.gender}</strong></div></div>
-            <div className="description-block"><h2>Sobre {pet.name === "Sem nome" ? "o animal" : pet.name}</h2><p>{pet.description}</p></div>
-            <div className="contact-card"><div className="contact-avatar">{pet.contactName.charAt(0)}</div><div><span>Contato responsável</span><strong>{pet.contactName}</strong><p>Informe que encontrou a ficha no EncontraPet.</p></div><a className="button button-primary" href={`https://wa.me/55${whatsapp}`} target="_blank" rel="noreferrer">ABRIR WHATSAPP</a></div>
-            <SightingForm petName={pet.name} />
-          </div>
+    <main className="container page">
+      <Link href={adoption ? "/adocao" : "/animais"}>{adoption ? "← Voltar à adoção" : "← Voltar aos alertas"}</Link>
+      <article className="detail">
+        <img src={listing.photoUrl} alt={`Foto de ${listing.name}`} />
+        <div>
+          <span className={`tag ${listing.status}`}>{statusLabel(listing)}</span>
+          <h1>{listing.name}</h1>
+          <p className="lead">{listing.neighborhood}, {listing.city}</p>
+          {!adoption && <p className="muted">{listing.reference} · {date(listing.eventDate)}</p>}
+          <dl className="facts">
+            <div><dt>Espécie</dt><dd>{listing.species}</dd></div>
+            <div><dt>Cor</dt><dd>{listing.color}</dd></div>
+            <div><dt>Porte</dt><dd>{listing.size}</dd></div>
+            <div><dt>Sexo</dt><dd>{listing.gender}</dd></div>
+            {adoption && (
+              <>
+                <div><dt>Idade</dt><dd>{listing.age}</dd></div>
+                <div><dt>Castrado</dt><dd>{listing.neutered}</dd></div>
+                <div><dt>Vacinado</dt><dd>{listing.vaccinated}</dd></div>
+              </>
+            )}
+          </dl>
+          <p className="description">{listing.description}</p>
+          {adoption && <p className="notice">Adoção é gratuita: não pague nada. Conheça o animal antes e assine o <Link href="/termo-adocao">termo de adoção responsável</Link>. As informações de saúde são declaradas por quem publicou.</p>}
+          <Actions id={listing.id} name={listing.name} adoption={adoption} />
         </div>
-      </section>
-      <section className="related-section"><div className="container"><div className="section-heading"><div><span className="kicker">MESMO RAIO DE BUSCA</span><h2>Outras fichas recentes</h2></div><Link className="text-link" href="/animais">ABRIR ARQUIVO ↗</Link></div><div className="pet-grid">{related.map((item) => <PetCard pet={item} key={item.id} />)}</div></div></section>
-      <Footer />
+      </article>
+      <Sponsors />
     </main>
   );
 }
