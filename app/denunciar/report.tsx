@@ -21,11 +21,14 @@ export function Report() {
   }
   const lookup = (value: string) => run(async () => { setStatus(null); setStatus(await api<Status>(`/api/reports/${encodeURIComponent(value.trim())}`)); });
 
+  // Preenche o formulário com os dados do link; precisa rodar depois da hidratação.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- o endereço só existe no navegador
     setListingId(params.get("anuncio") ?? "");
     const value = params.get("protocolo");
     if (value) { setProtocol(value); lookup(value); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- executa uma vez, ao abrir a página
   }, []);
 
   function send(event: FormEvent<HTMLFormElement>) {

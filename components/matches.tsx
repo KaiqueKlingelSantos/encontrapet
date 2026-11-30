@@ -6,16 +6,18 @@ import { Cards } from "./ui";
 
 /** Envia a foto à IA e mostra os alertas visualmente mais próximos. */
 export function Matches({ photo, species, looking }: { photo: Blob; species: string; looking: "lost" | "seen" }) {
-  const [result, setResult] = useState<{ matches?: Listing[]; error?: string }>({});
+  const [answer, setAnswer] = useState<{ photo: Blob; query: string; matches?: Listing[]; error?: string } | null>(null);
+  const query = new URLSearchParams({ species, looking }).toString();
   useEffect(() => {
     let current = true;
-    setResult({});
-    api<{ matches: Listing[] }>(`/api/match?${new URLSearchParams({ species, looking })}`, { method: "POST", photo }).then(
-      (data) => current && setResult({ matches: data.matches }),
-      (error) => current && setResult({ error: message(error) }),
+    api<{ matches: Listing[] }>(`/api/match?${query}`, { method: "POST", photo }).then(
+      (data) => current && setAnswer({ photo, query, matches: data.matches }),
+      (error) => current && setAnswer({ photo, query, error: message(error) }),
     );
     return () => { current = false; };
-  }, [photo, species, looking]);
+  }, [photo, query]);
+  // Resposta de uma busca anterior não vale para a foto ou os filtros atuais.
+  const result: { matches?: Listing[]; error?: string } = answer && answer.photo === photo && answer.query === query ? answer : {};
 
   if (result.error) return <p className="error" role="alert">{result.error}</p>;
   if (!result.matches) return <p className="muted" role="status">Comparando a foto com os alertas…</p>;

@@ -3,6 +3,9 @@ import { purge } from "../lib/server/maintenance";
 import { handle } from "../lib/server/router";
 import type { Env } from "../lib/server/types";
 
+/** Ligações extras que só o Worker usa: arquivos estáticos da compilação. */
+type WorkerEnv = Env & { ASSETS: { fetch(request: Request): Promise<Response> } };
+
 interface ExecutionContext {
   waitUntil(promise: Promise<unknown>): void;
   passThroughOnException(): void;
@@ -17,7 +20,7 @@ const SECURITY_HEADERS = {
 };
 
 const worker = {
-  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
     const api = pathname.startsWith("/api/") || pathname.startsWith("/auth/");
     const response = api ? await handle(request, env) : await handler.fetch(request, env, ctx);

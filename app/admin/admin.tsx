@@ -13,6 +13,8 @@ export function Admin() {
   const reports = useApi<{ reports: Report[] }>("/api/admin/reports");
   const sponsors = useApi<{ sponsors: Sponsor[] }>("/api/admin/sponsors");
   const [error, setError] = useState("");
+  // Momento em que a tela abriu: referência para "patrocínio vigente".
+  const [now] = useState(() => Date.now());
   if (reports.error) return <p className="error" role="alert">{reports.error}</p>;
 
   async function run(task: () => Promise<unknown>) {
@@ -62,12 +64,12 @@ export function Admin() {
         <label className="full">Endereço da loja (para vender na vitrine)<input name="address" maxLength={160} /></label>
         <button className="button full">Ativar patrocínio</button>
       </form>
-      <Products stores={(sponsors.data?.sponsors ?? []).filter((sponsor) => sponsor.endsAt > Date.now() && sponsor.advertiserDocument.length === 14 && sponsor.whatsapp && sponsor.address)} />
+      <Products stores={(sponsors.data?.sponsors ?? []).filter((sponsor) => sponsor.endsAt > now && sponsor.advertiserDocument.length === 14 && sponsor.whatsapp && sponsor.address)} />
       <h2>Patrocínios cadastrados</h2>
       {sponsors.data?.sponsors.map((sponsor) => (
         <div key={sponsor.id} className="panel">
           <p><strong>{sponsor.name}</strong> · {sponsor.clicks} clique(s) · até {date(sponsor.endsAt)}<br /><span className="muted">{sponsor.url} · {sponsor.advertiserDocument} · {sponsor.advertiserContact}</span></p>
-          {sponsor.endsAt > Date.now() && <button type="button" className="button ghost" onClick={() => run(() => api(`/api/admin/sponsors/${sponsor.id}/end`, { method: "POST" }))}>Encerrar agora</button>}
+          {sponsor.endsAt > now && <button type="button" className="button ghost" onClick={() => run(() => api(`/api/admin/sponsors/${sponsor.id}/end`, { method: "POST" }))}>Encerrar agora</button>}
         </div>
       ))}
     </>

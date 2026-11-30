@@ -30,8 +30,10 @@ function Form() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ id: string; species: string } | null>(null);
 
+  // Tipo vindo do link (ex.: /publicar?tipo=adoption); só pode ser lido após a hidratação.
   useEffect(() => {
     const kind = new URLSearchParams(window.location.search).get("tipo");
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- o endereço só existe no navegador
     if (kind === "seen" || kind === "adoption") setStatus(kind);
   }, []);
 

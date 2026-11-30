@@ -27,9 +27,10 @@ export function PhotoInput({ onPhoto, active = true }: { onPhoto: (photo: Blob) 
   }, [stream]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   // Saiu da etapa da foto: desliga a câmera.
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- desligar o hardware da câmera é um efeito externo
   useEffect(() => { if (!active) setStream(null); }, [active]);
 
-  function use(photo: Blob) {
+  function accept(photo: Blob) {
     setPreview(URL.createObjectURL(photo));
     setStream(null);
     setError("");
@@ -47,7 +48,7 @@ export function PhotoInput({ onPhoto, active = true }: { onPhoto: (photo: Blob) 
 
   async function capture() {
     const element = video.current!;
-    try { use(await toJpeg(element, element.videoWidth, element.videoHeight)); }
+    try { accept(await toJpeg(element, element.videoWidth, element.videoHeight)); }
     catch { setError("Não foi possível capturar a foto. Tente novamente."); }
   }
 
@@ -57,7 +58,7 @@ export function PhotoInput({ onPhoto, active = true }: { onPhoto: (photo: Blob) 
     if (!file) return;
     try {
       const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-      use(await toJpeg(bitmap, bitmap.width, bitmap.height));
+      accept(await toJpeg(bitmap, bitmap.width, bitmap.height));
       bitmap.close();
     } catch { setError("Não consegui ler essa imagem. Use uma foto JPG, PNG ou WebP."); }
   }
