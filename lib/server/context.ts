@@ -25,7 +25,8 @@ export async function currentUser({ request, env, now }: Context): Promise<User 
 }
 
 export function isAdmin(env: Env, user: User | null): boolean {
-  return Boolean(user) && (env.ADMIN_EMAILS ?? "").toLowerCase().split(",").map((email) => email.trim()).includes(user!.email);
+  // E-mails não diferenciam maiúsculas: compara os dois lados em minúsculas.
+  return Boolean(user) && (env.ADMIN_EMAILS ?? "").toLowerCase().split(",").map((email) => email.trim()).includes(user!.email.toLowerCase());
 }
 
 export async function requireUser(context: Context): Promise<User> {
