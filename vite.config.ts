@@ -10,6 +10,14 @@ export default defineConfig(async () => {
 
   // Banco, fotos, IA e variáveis são lidos de wrangler.jsonc.
   return {
-    plugins: [vinext(), cloudflare({ viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] }, inspectorPort: false })],
+    plugins: [
+      vinext(),
+      cloudflare({
+        viteEnvironment: { name: "rsc", childEnvironments: ["ssr"] },
+        inspectorPort: false,
+        // A IA só roda nos servidores da Cloudflare (exige `wrangler login`). O teste de fumaça do CI desliga isso.
+        remoteBindings: process.env.CF_REMOTE_BINDINGS !== "false",
+      }),
+    ],
   };
 });

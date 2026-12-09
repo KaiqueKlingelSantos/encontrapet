@@ -30,4 +30,8 @@ export interface Env {
   GOOGLE_CLIENT_SECRET: string;
   /** E-mails de administradores, separados por vírgula. */
   ADMIN_EMAILS: string;
+  /** Envio de avisos por e-mail (opcional; sem eles, nada é enviado). */
+  RESEND_API_KEY?: string;
+  /** Remetente verificado no Resend, ex.: "EncontraPet <avisos@seudominio.com.br>". */
+  MAIL_FROM?: string;
 }

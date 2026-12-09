@@ -13,6 +13,7 @@ export function Products({ stores }: { stores: { id: string; name: string }[] })
   const [round, setRound] = useState(0);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState("");
+  const [now] = useState(() => Date.now());
 
   async function run(task: () => Promise<void>) {
     setBusy(true); setFailure("");
@@ -45,7 +46,7 @@ export function Products({ stores }: { stores: { id: string; name: string }[] })
         <button className="button" disabled={busy}>{busy ? "Enviando…" : "Adicionar produto"}</button>
       </form>
       {data?.products.map((product) => {
-        const live = product.state === "active" && !product.endedAt && product.storeEndsAt > Date.now();
+        const live = product.state === "active" && !product.endedAt && product.storeEndsAt > now;
         return (
           <div key={product.id} className="panel">
             <p><strong>{product.name}</strong> · {product.store} · {money(product.priceCents)} · {product.clicks} clique(s) · {live ? "no ar" : "fora do ar"}</p>

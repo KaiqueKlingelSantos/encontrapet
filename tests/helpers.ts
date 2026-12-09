@@ -57,9 +57,20 @@ export const DAY = 86_400_000;
 
 type Options = { as?: string; body?: unknown; raw?: Uint8Array; origin?: string | null; headers?: Record<string, string> };
 
-export function app() {
-  const env = testEnv();
+export type Mail = { to: string[]; subject: string; text: string };
+
+/** `mailStatus` simula a resposta do provedor de e-mail. */
+export function app(overrides: Partial<Env> = {}, mailStatus = 200) {
+  const env = testEnv(overrides);
   let now = START;
+  const outbox: Mail[] = [];
+  const fakeFetch: typeof fetch = async (input, init) => {
+    const url = String(input instanceof Request ? input.url : input);
+    if (url !== "https://api.resend.com/emails") throw new Error(`Rede bloqueada nos testes: ${url}`);
+    const body = JSON.parse(String(init?.body));
+    outbox.push({ to: body.to, subject: body.subject, text: body.text });
+    return new Response("{}", { status: mailStatus });
+  };
   const call = async (method: string, path: string, options: Options = {}) => {
     const headers = new Headers({ "cf-connecting-ip": `10.0.0.${(options.as ?? "anon").length}`, ...options.headers });
     if (options.origin !== null && method !== "GET") headers.set("origin", options.origin ?? env.SITE_URL);
@@ -67,7 +78,7 @@ export function app() {
     let body: BodyInit | undefined;
     if (options.raw) { body = options.raw as Uint8Array<ArrayBuffer>; headers.set("content-type", "image/jpeg"); }
     else if (options.body) { body = JSON.stringify(options.body); headers.set("content-type", "application/json"); }
-    const response = await handle(new Request(env.SITE_URL + path, { method, headers, body }), env, { now: () => now });
+    const response = await handle(new Request(env.SITE_URL + path, { method, headers, body }), env, { now: () => now, fetch: fakeFetch });
     const type = response.headers.get("content-type") ?? "";
     return { status: response.status, headers: response.headers, data: type.includes("json") ? await response.json() as any : null };
   };
@@ -82,5 +93,5 @@ export function app() {
     assert.equal(created.status, 201, JSON.stringify(created.data));
     return { id: created.data.id as string, photoKey: photo.data.key as string };
   };
-  return { env, call, user, publish, advance: (ms: number) => { now += ms; }, time: () => now };
+  return { env, outbox, call, user, publish, advance: (ms: number) => { now += ms; }, time: () => now };
 }

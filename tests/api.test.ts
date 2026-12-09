@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { handle } from "../lib/server/router.ts";
 import { purge } from "../lib/server/maintenance.ts";
-import { signToken } from "../lib/server/session.ts";
-import { app, DAY, jpeg, START, testEnv } from "./helpers.ts";
+import { app, DAY, jpeg, START } from "./helpers.ts";
 
 test("cabeçalho de e-mail forjado não autentica ninguém", async () => {
   const { call } = app();

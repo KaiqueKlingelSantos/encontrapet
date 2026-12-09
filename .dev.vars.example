@@ -5,3 +5,6 @@ GOOGLE_CLIENT_SECRET=
 # Gere com: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 SESSION_SECRET=
 ADMIN_EMAILS=
+# Opcional: avisos por e-mail (veja docs/PUBLICAR.md, item 4.1). Em branco, nada é enviado.
+RESEND_API_KEY=
+MAIL_FROM=
