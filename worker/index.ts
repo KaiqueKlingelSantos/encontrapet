@@ -18,7 +18,7 @@ const worker = {
     const api = pathname.startsWith("/api/") || pathname.startsWith("/auth/") || pathname === "/robots.txt" || pathname === "/sitemap.xml";
     const response = api ? await handle(request, env) : await handler.fetch(request, env, ctx);
     const secured = new Response(response.body, response);
-    for (const [name, value] of Object.entries(securityHeaders(env.SITE_URL))) secured.headers.set(name, value);
+    for (const [name, value] of Object.entries(securityHeaders(env.SITE_URL, import.meta.env.DEV))) secured.headers.set(name, value);
     return secured;
   },
   // Cron diário: prazos de guarda e fotos pendentes de análise.

@@ -64,6 +64,7 @@ test("sitemap.xml lista páginas públicas e só anúncios ativos", async () => 
 
 test("cabeçalhos: CSP só em produção (https), sem liberar scripts de terceiros além da análise de visitas", () => {
   assert.equal(securityHeaders("http://localhost:5173")["content-security-policy"], undefined, "desenvolvimento local sem CSP");
+  assert.equal(securityHeaders("https://x-5173.app.github.dev", true)["content-security-policy"], undefined, "modo dev em https (Codespaces) sem CSP");
   const csp = securityHeaders("https://encontrapet.com.br")["content-security-policy"] ?? "";
   for (const rule of ["default-src 'self'", "object-src 'none'", "base-uri 'self'", "frame-ancestors 'none'", "form-action 'self' https://accounts.google.com"]) {
     assert.ok(csp.includes(rule), `falta ${rule}`);
