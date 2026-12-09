@@ -39,7 +39,14 @@ jobs:
         run: npm test
       - name: Compilar
         run: npm run build
+      - name: Navegador para a verificação
+        if: matrix.node == 22
+        run: |
+          npm install --no-save playwright@1
+          npx playwright install --with-deps chromium
       - name: Teste de fumaça (site compilado)
+        env:
+          BROWSER_CHECK: ${{ matrix.node == 22 && '1' || '0' }}
         run: |
           npm run db:local
           bash scripts/smoke.sh

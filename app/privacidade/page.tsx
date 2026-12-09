@@ -24,9 +24,9 @@ export default function PrivacyPage() {
       <h2>Fotos e inteligência artificial</h2>
       <p>As fotos são reduzidas no seu aparelho e têm os metadados de localização removidos. Um modelo de inteligência artificial transforma a imagem em números que permitem comparar aparências. A foto enviada apenas para busca não é guardada. A IA não identifica pessoas: evite fotos com rostos, documentos ou placas. O resultado é uma sugestão e nenhuma decisão sobre você é tomada automaticamente.</p>
       <h2>Com quem compartilhamos</h2>
-      <p>Cloudflare (hospedagem, banco de dados, armazenamento e análise das fotos) e Google (login). Esses fornecedores podem tratar dados fora do Brasil, com as salvaguardas exigidas pela LGPD. Autoridades recebem dados quando a lei ou ordem judicial exigir. Não vendemos dados pessoais.</p>
+      <p>Cloudflare (hospedagem, banco de dados, armazenamento, cópias de segurança, análise das fotos e estatísticas de visitas sem cookies), Google (login) e Resend (envio dos e-mails de aviso sobre denúncias e anúncios, com nome, e-mail e o conteúdo do aviso). Esses fornecedores podem tratar dados fora do Brasil, com as salvaguardas exigidas pela LGPD. Autoridades recebem dados quando a lei ou ordem judicial exigir. Não vendemos dados pessoais.</p>
       <h2>Por quanto tempo</h2>
-      <p>Alertas e fotos ficam até você excluí-los. Alertas encerrados deixam de ser públicos. Fotos enviadas e não publicadas são apagadas em até dois dias. Denúncias são mantidas enquanto necessárias para defesa de direitos.</p>
+      <p>Alertas e fotos ficam até você excluí-los. Alertas encerrados deixam de ser públicos. Fotos enviadas e não publicadas são apagadas em até dois dias. Cópias de segurança do banco de dados são guardadas por até 30 dias. Denúncias são mantidas enquanto necessárias para defesa de direitos.</p>
       <h2>Seus direitos</h2>
       <p>Você pode confirmar o tratamento, acessar, corrigir, portar e excluir dados, pedir informações sobre compartilhamento e revogar consentimentos (art. 18 da LGPD). Em <strong>Minha conta</strong> é possível baixar e excluir seus dados. Para outros pedidos, escreva ao canal acima. Você também pode reclamar à Agência Nacional de Proteção de Dados (ANPD).</p>
       <h2>Cookies</h2>

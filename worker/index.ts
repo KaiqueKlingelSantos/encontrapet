@@ -1,6 +1,7 @@
 import handler from "vinext/server/app-router-entry";
 import { purge } from "../lib/server/maintenance";
 import { handle } from "../lib/server/router";
+import { securityHeaders } from "../lib/server/headers";
 import type { Env } from "../lib/server/types";
 
 /** Ligações extras que só o Worker usa: arquivos estáticos da compilação. */
@@ -11,21 +12,13 @@ interface ExecutionContext {
   passThroughOnException(): void;
 }
 
-const SECURITY_HEADERS = {
-  "x-content-type-options": "nosniff",
-  "x-frame-options": "DENY",
-  "referrer-policy": "strict-origin-when-cross-origin",
-  "permissions-policy": "camera=(self), microphone=(), geolocation=()",
-  "strict-transport-security": "max-age=31536000",
-};
-
 const worker = {
   async fetch(request: Request, env: WorkerEnv, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
-    const api = pathname.startsWith("/api/") || pathname.startsWith("/auth/");
+    const api = pathname.startsWith("/api/") || pathname.startsWith("/auth/") || pathname === "/robots.txt" || pathname === "/sitemap.xml";
     const response = api ? await handle(request, env) : await handler.fetch(request, env, ctx);
     const secured = new Response(response.body, response);
-    for (const [name, value] of Object.entries(SECURITY_HEADERS)) secured.headers.set(name, value);
+    for (const [name, value] of Object.entries(securityHeaders(env.SITE_URL))) secured.headers.set(name, value);
     return secured;
   },
   // Cron diário: prazos de guarda e fotos pendentes de análise.

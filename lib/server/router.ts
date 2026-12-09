@@ -5,6 +5,7 @@ import type { Context, Deps } from "./context.ts";
 import { HttpError, json } from "./http.ts";
 import * as listings from "./listings.ts";
 import * as moderation from "./moderation.ts";
+import * as seo from "./seo.ts";
 import * as shops from "./shops.ts";
 import * as sponsors from "./sponsors.ts";
 import type { Env } from "./types.ts";
@@ -16,6 +17,9 @@ const routes: [string, RegExp, Handler][] = ([
   ["GET", "/auth/login", auth.login],
   ["GET", "/auth/callback", auth.callback],
   ["POST", "/auth/logout", auth.logout],
+  ["POST", "/api/account/logout-all", auth.logoutAll],
+  ["GET", "/robots.txt", seo.robots],
+  ["GET", "/sitemap.xml", seo.sitemap],
   ["GET", "/api/me", auth.me],
   ["POST", "/api/terms", auth.acceptTerms],
   ["GET", "/api/stats", listings.stats],

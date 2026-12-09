@@ -1,0 +1,40 @@
+# Cópia de segurança semanal do banco D1 para um bucket R2 privado da própria conta Cloudflare.
+# Fica desligado até existir o segredo CLOUDFLARE_API_TOKEN (veja docs/PUBLICAR.md, "Cópias de segurança").
+name: Backup do banco
+
+on:
+  schedule:
+    - cron: "41 7 * * 1" # segundas, 04:41 de Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Sem credenciais, nada a fazer
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "Configure CLOUDFLARE_API_TOKEN e CLOUDFLARE_ACCOUNT_ID para ativar o backup."
+      - uses: actions/checkout@v7
+        if: env.CLOUDFLARE_API_TOKEN != ''
+      - uses: actions/setup-node@v7
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        with:
+          node-version: 22
+          cache: npm
+      - name: Exportar e enviar ao R2
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: |
+          npm ci
+          name="encontrapet-$(date -u +%Y-%m-%d).sql"
+          npx wrangler d1 export encontrapet --remote --output "$name"
+          gzip "$name"
+          npx wrangler r2 object put "encontrapet-backups/$name.gz" --file "$name.gz" --remote
+          # O arquivo contém dados pessoais: não vira artefato do GitHub e é apagado do runner.
+          rm -f "$name.gz"
