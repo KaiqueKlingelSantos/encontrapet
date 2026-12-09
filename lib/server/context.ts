@@ -16,9 +16,12 @@ export type Context = { request: Request; url: URL; env: Env; now: number; fetch
 export async function currentUser({ request, env, now }: Context): Promise<User | null> {
   const token = readCookie(request, SESSION_COOKIE);
   if (!token) return null;
-  const session = await verifyToken<{ sub: string }>(token, env.SESSION_SECRET, now);
+  const session = await verifyToken<{ sub: string; v?: number }>(token, env.SESSION_SECRET, now);
   if (!session) return null;
-  return env.DB.prepare("SELECT id, email, name, terms_version FROM users WHERE id = ?").bind(session.sub).first<User>();
+  const user = await env.DB.prepare("SELECT id, email, name, terms_version, session_version FROM users WHERE id = ?").bind(session.sub).first<User & { session_version: number }>();
+  // Sessões emitidas antes de "sair de todos os aparelhos" deixam de valer.
+  if (!user || user.session_version !== (session.v ?? 0)) return null;
+  return { id: user.id, email: user.email, name: user.name, terms_version: user.terms_version };
 }
 
 export function isAdmin(env: Env, user: User | null): boolean {

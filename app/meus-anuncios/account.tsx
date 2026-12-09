@@ -37,7 +37,7 @@ function Dashboard({ me }: { me: Me }) {
 
   return (
     <>
-      <div className="title-row"><p>Olá, <strong>{me.user!.name}</strong></p><span className="actions">{me.admin && <Link href="/admin">Administração</Link>}<button type="button" className="link" onClick={() => run("/auth/logout", "POST", leave)}>Sair</button></span></div>
+      <div className="title-row"><p>Olá, <strong>{me.user!.name}</strong></p><span className="actions">{me.admin && <Link href="/admin">Administração</Link>}<button type="button" className="link" onClick={() => run("/auth/logout", "POST", leave)}>Sair</button><button type="button" className="link" onClick={() => run("/api/account/logout-all", "POST", leave)}>Sair de todos os aparelhos</button></span></div>
       {(error || failure) && <p className="error" role="alert">{error || failure}</p>}
       {data && !data.listings.length && <div className="panel"><p>Você ainda não publicou alertas.</p><Link className="button" href="/publicar">Publicar alerta</Link></div>}
       {data?.listings.map((listing) => (

@@ -38,7 +38,8 @@ export async function callback(context: Context) {
     .bind(profile.id, profile.email, profile.name, now)
     .run();
   await audit(context, profile.id, "login");
-  const session = await signToken({ sub: profile.id }, env.SESSION_SECRET, SESSION_DAYS * DAY, now);
+  const row = await env.DB.prepare("SELECT session_version FROM users WHERE id = ?").bind(profile.id).first<{ session_version: number }>();
+  const session = await signToken({ sub: profile.id, v: row?.session_version ?? 0 }, env.SESSION_SECRET, SESSION_DAYS * DAY, now);
   return redirect(new URL(pending.returnTo, env.SITE_URL).toString(), [
     clear,
     cookie(SESSION_COOKIE, session, { maxAge: SESSION_DAYS * 86_400, secure: secure(context) }),
@@ -51,6 +52,14 @@ export function endSession(context: Context, response: Response) {
 }
 
 export async function logout(context: Context) {
+  return endSession(context, json({ ok: true }));
+}
+
+/** Encerra a sessão em todos os aparelhos (por exemplo, depois de perder o celular). */
+export async function logoutAll(context: Context) {
+  const user = await requireUser(context);
+  await context.env.DB.prepare("UPDATE users SET session_version = session_version + 1 WHERE id = ?").bind(user.id).run();
+  await audit(context, user.id, "logout:all");
   return endSession(context, json({ ok: true }));
 }
 

@@ -82,6 +82,8 @@ export function app(overrides: Partial<Env> = {}, mailStatus = 200) {
     const type = response.headers.get("content-type") ?? "";
     return { status: response.status, headers: response.headers, data: type.includes("json") ? await response.json() as any : null };
   };
+  /** Resposta crua, para conteúdo que não é JSON (robots.txt, sitemap.xml). */
+  const raw = (path: string) => handle(new Request(env.SITE_URL + path), env, { now: () => now, fetch: fakeFetch });
   const user = async (id: string, email = `${id}@example.com`, accept = true) => {
     await env.DB.prepare("INSERT INTO users (id, email, name, created_at) VALUES (?, ?, ?, ?)").bind(id, email, `Pessoa ${id}`, now).run();
     if (accept) assert.equal((await call("POST", "/api/terms", { as: id, body: { accept: true, adult: true } })).status, 200);
@@ -93,5 +95,5 @@ export function app(overrides: Partial<Env> = {}, mailStatus = 200) {
     assert.equal(created.status, 201, JSON.stringify(created.data));
     return { id: created.data.id as string, photoKey: photo.data.key as string };
   };
-  return { env, outbox, call, user, publish, advance: (ms: number) => { now += ms; }, time: () => now };
+  return { env, outbox, raw, call, user, publish, advance: (ms: number) => { now += ms; }, time: () => now };
 }
