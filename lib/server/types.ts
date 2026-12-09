@@ -34,4 +34,6 @@ export interface Env {
   RESEND_API_KEY?: string;
   /** Remetente verificado no Resend, ex.: "EncontraPet <avisos@seudominio.com.br>". */
   MAIL_FROM?: string;
+  /** Token do Cloudflare Web Analytics (opcional; público, aparece na página). */
+  CF_BEACON_TOKEN?: string;
 }

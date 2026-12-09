@@ -48,10 +48,23 @@ O art. 16-E do Decreto 8.771/2016 exige confirmar o recebimento das denúncias e
 
 O `npm run deploy` recusa publicar enquanto `MAIL_FROM` estiver com `PREENCHER`. Sem a chave, o site funciona, mas não envia e-mails: confira se ela foi gravada com `npx wrangler secret list`. Também são avisados os administradores, sobre denúncias, contestações e adoções novas, e os autores, sobre a análise da adoção.
 
+### 4.2 Análise de visitas (opcional)
+No painel da Cloudflare, abra **Web Analytics**, adicione o site e copie o token. Coloque em `wrangler.jsonc`, em `vars`, como `"CF_BEACON_TOKEN": "..."`. Não usa cookies, então não exige aviso de consentimento.
+
+### 4.3 Cópias de segurança
+O D1 já guarda o histórico recente (Time Travel). Para ter também uma cópia semanal:
+1. Crie o bucket privado: `npx wrangler r2 bucket create encontrapet-backups`.
+2. No painel do R2, crie uma regra de ciclo de vida que apague objetos com mais de 30 dias (prazo informado na Política de Privacidade).
+3. Crie um token de API da Cloudflare com permissão de edição em D1 e R2.
+4. No GitHub, em Settings → Secrets and variables → Actions, crie `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID`.
+5. Rode o workflow **Backup do banco** uma vez pela aba Actions e confira o arquivo no bucket.
+
+Para restaurar: `npx wrangler d1 execute encontrapet --remote --file=<arquivo.sql>` (descompacte antes).
+
 ## 5. Rodar no computador
 ```bash
 cp .dev.vars.example .dev.vars   # no CMD: copy .dev.vars.example .dev.vars
-npm run db:local
+npm run db:local   # aplica também as migrações novas, como a 0003
 npm run dev                      # http://localhost:5173
 ```
 A IA é executada nos servidores da Cloudflare mesmo em desenvolvimento (exige o login do passo 2). A câmera só abre em `localhost` ou em endereço `https`.

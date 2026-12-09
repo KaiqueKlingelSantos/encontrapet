@@ -20,9 +20,14 @@ export function generateMetadata(): Metadata {
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  // Análise de visitas da Cloudflare: sem cookies, ativada só quando CF_BEACON_TOKEN estiver configurado.
+  const beacon = (env as unknown as { CF_BEACON_TOKEN?: string }).CF_BEACON_TOKEN;
   return (
     <html lang="pt-BR">
-      <body><Header />{children}<Footer /></body>
+      <body>
+        <Header />{children}<Footer />
+        {beacon && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: beacon })} />}
+      </body>
     </html>
   );
 }
