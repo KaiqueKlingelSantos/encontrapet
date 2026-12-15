@@ -12,6 +12,7 @@
     "lint": "eslint . --ignore-pattern dist --ignore-pattern .next",
     "db:local": "wrangler d1 migrations apply encontrapet --local",
     "db:remote": "wrangler d1 migrations apply encontrapet --remote",
+    "configurar": "node scripts/configurar.mjs",
     "deploy": "node scripts/check-launch.mjs && npm test && vinext build && wrangler deploy",
     "typecheck": "tsc --noEmit"
   },
