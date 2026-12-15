@@ -3,6 +3,15 @@
 Requisitos: Node.js 22.18 ou superior (testado no 22 e no 26), Git, uma conta Cloudflare e uma conta Google.
 Os comandos abaixo funcionam no Git Bash, no PowerShell e no terminal do VS Code. Diferenças do CMD estão indicadas.
 
+## Roteiro rápido
+1. Registrar o domínio (Registro.br) e apontar o DNS para a Cloudflare.
+2. `npx wrangler login`, depois `npx wrangler d1 create encontrapet` e `npx wrangler r2 bucket create encontrapet-fotos`.
+3. Criar o ID OAuth do Google (aplicativo da Web).
+4. `npm run configurar`: pergunta seus dados, o domínio, o ID do Google e o `database_id`, confere CNPJ e e-mails, e preenche `lib/site.ts` e `wrangler.jsonc` (inclusive a ligação do domínio).
+5. Seguir os passos que o assistente mostrar no final: redirecionamento no Google, segredos, `npm run db:remote` e `npm run deploy`.
+
+Os itens abaixo explicam cada passo em detalhe.
+
 ## 1. Testar o que já existe
 ```bash
 git clone https://github.com/KaiqueKlingelSantos/encontrapet.git
