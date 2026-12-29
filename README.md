@@ -27,6 +27,8 @@ tests/        testes do servidor (npm test)
 worker/       ponto de entrada
 ```
 
+Detalhes e diagrama: [docs/ARQUITETURA.md](docs/ARQUITETURA.md).
+
 ## Executar e publicar
 Veja [docs/PUBLICAR.md](docs/PUBLICAR.md).
 
