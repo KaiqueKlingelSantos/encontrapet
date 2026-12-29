@@ -12,12 +12,13 @@ export function generateMetadata(): Metadata {
     metadataBase: base,
     title: { default: title, template: "%s | EncontraPet" },
     description,
-    icons: { icon: "/logo-encontrapet.png", apple: "/logo-encontrapet.png" },
+    icons: { icon: [{ url: "/favicon.ico", sizes: "any" }, { url: "/icon-192.png", type: "image/png" }], apple: "/apple-touch-icon.png" },
+    manifest: "/manifest.webmanifest",
     openGraph: { title, description, type: "website", locale: "pt_BR", images: [new URL("/og.png", base).toString()] },
   };
 }
 
-export const viewport: Viewport = { width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f5b51" };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Análise de visitas da Cloudflare: sem cookies, ativada só quando CF_BEACON_TOKEN estiver configurado.
