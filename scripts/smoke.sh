@@ -23,7 +23,10 @@ check /api/listings 200 '"listings"'
 check /api/shops 200
 check /api/sponsors 200
 check /api/listings/mine 401
-check /animais/naoexiste 404
+check /animais/naoexiste 404 'Página não encontrada'
+check /pagina-que-nao-existe 404 'Página não encontrada'
+check /favicon.ico 200
+check /manifest.webmanifest 200 'EncontraPet'
 check /robots.txt 200 'Sitemap:'
 check /sitemap.xml 200 '<urlset'
 # Cabeçalhos de segurança aplicados pelo Worker.
